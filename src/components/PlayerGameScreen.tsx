@@ -321,7 +321,7 @@ export function PlayerGameScreen({
             <p className="body-text">{publicState.winReason}</p>
             <div className="divider-line" />
             <h3 className="section-heading" style={{ fontSize: '1rem' }}>
-              전체 마도서 공개
+              전체 역할표 공개
             </h3>
             <GrimoireTable
               entries={publicState.revealGrimoire.players}
@@ -454,7 +454,7 @@ export function PlayerGameScreen({
                       </p>
                       {privateState.evilBrief.bluffRoles.length > 0 && (
                         <p className="muted-text" style={{ color: '#ffd9a0' }}>
-                          블러프 추천 3역할:{' '}
+                          거짓 신분용 선한 직업 3개:{' '}
                           {privateState.evilBrief.bluffRoles
                             .map((r) => ROLES[r].nameKo)
                             .join(', ')}
@@ -537,7 +537,7 @@ export function PlayerGameScreen({
                                 ? '전송 중...'
                                 : privateState.nightPrompt.mode === 'none'
                                   ? selectedTargets.length === 1
-                                    ? '주목 대상 메모 후 밤 제출'
+                                    ? '비밀 메모 남기고 밤 제출'
                                     : '특이사항 없이 밤 넘기기'
                                   : '밤 행동 제출하기'}
                             </button>
@@ -584,7 +584,7 @@ export function PlayerGameScreen({
                           onClick={() => setShowSpyModal(true)}
                         >
                           <Eye size={16} />
-                          스파이 전용 마도서 열람
+                          스파이 전체 역할표 열람
                         </button>
                       )}
 
@@ -628,7 +628,7 @@ export function PlayerGameScreen({
                           onClick={() => setShowSpyModal(true)}
                         >
                           <Eye size={16} />
-                          지난밤 스파이 마도서 다시 열람
+                          지난밤 전체 역할표 다시 보기
                         </button>
                       </>
                     )}
@@ -742,7 +742,7 @@ export function PlayerGameScreen({
                     }}
                   >
                     <Crosshair size={16} />
-                    처단자 공개 선언 (블러프 포함 1회)
+                    처단자 공개 선언 (가짜 선언 포함 1회)
                   </button>
                 )}
 
@@ -1073,8 +1073,8 @@ export function PlayerGameScreen({
               </button>
             </div>
             <p className="muted-text">
-              모든 플레이어가 블러프로 한 번 선언할 수 있습니다. 실제 건강한 처단자가
-              악마를 맞히면 대상이 즉시 사망합니다.
+              처단자가 아닌 사람도 속임수로 한 번 공개 선언해 볼 수 있습니다. 실제 건강한
+              처단자가 악마를 맞히면 대상이 즉시 사망합니다.
             </p>
             <div className="target-list">
               {publicState.players
@@ -1111,10 +1111,10 @@ export function PlayerGameScreen({
       )}
 
       {showSpyModal && privateState.spyGrimoire && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="스파이 마도서">
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="스파이 전체 역할표">
           <div className="modal-sheet">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 className="section-heading">스파이의 마도서</h2>
+              <h2 className="section-heading">스파이 전체 역할표</h2>
               <button
                 type="button"
                 className="btn-ghost"

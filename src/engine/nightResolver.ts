@@ -120,12 +120,12 @@ export function resolveNightPhase(
 
       if (demon) {
         results[demon.id]!.push({
-          title: '악마 상견례 및 블러프',
+          title: '악마 상견례 및 거짓 신분',
           headline: minions.length > 0 ? `하수인: ${minionNames}` : '하수인 없음',
           detail:
             state.demonBluffs.length > 0
-              ? `게임에 없는 선한 역할(블러프): ${bluffNames}`
-              : '사용할 블러프 역할이 없습니다.',
+              ? `정체를 숨길 거짓 신분용 선한 직업 3개: ${bluffNames}`
+              : '사용할 거짓 신분 직업이 없습니다.',
           referencedPlayerIds: minions.map((m) => m.id),
           referencedRoles: state.demonBluffs,
           isEvilAlert: true,
@@ -384,7 +384,8 @@ export function resolveNightPhase(
         results[observer.id]!.push({
           title: '세탁부의 정보',
           headline: `${pair.playerA.name} 또는 ${pair.playerB.name} 중 1명이 [${formatRoleName(pair.role)}]입니다.`,
-          detail: '두 플레이어 중 정확히 한 명만 이 마을주민 역할을 지니고 있습니다.',
+          detail:
+            '두 사람 중 1명만 진짜 그 마을주민이며, 나머지 1명은 섞여 나온 다른 사람입니다.',
           referencedPlayerIds: [pair.playerA.id, pair.playerB.id],
           referencedRoles: [pair.role],
         });
@@ -419,7 +420,8 @@ export function resolveNightPhase(
           results[observer.id]!.push({
             title: '사서의 정보',
             headline: `${orderedPair[0]!.name} 또는 ${orderedPair[1]!.name} 중 1명이 [${formatRoleName(shownRole)}]입니다.`,
-            detail: '두 플레이어 중 한 명이 해당 외지인입니다.',
+            detail:
+              '두 사람 중 1명이 해당 외지인이고, 나머지 1명은 섞여 나온 다른 사람입니다.',
             referencedPlayerIds: [orderedPair[0]!.id, orderedPair[1]!.id],
             referencedRoles: [shownRole],
           });
@@ -437,7 +439,8 @@ export function resolveNightPhase(
             results[observer.id]!.push({
               title: '사서의 정보',
               headline: `${pair.playerA.name} 또는 ${pair.playerB.name} 중 1명이 [${formatRoleName(pair.role)}]입니다.`,
-              detail: '두 플레이어 중 한 명이 해당 외지인입니다.',
+              detail:
+                '두 사람 중 1명이 해당 외지인이고, 나머지 1명은 섞여 나온 다른 사람입니다.',
               referencedPlayerIds: [pair.playerA.id, pair.playerB.id],
               referencedRoles: [pair.role],
             });
@@ -561,7 +564,7 @@ export function resolveNightPhase(
         headline: shownHit
           ? '예 — 지목한 2명 중 악마의 기운이 감지됩니다.'
           : '아니오 — 지목한 2명 모두 악마가 아닙니다.',
-        detail: `점술 대상: ${targetNames} (선인 1명이 거짓 반응 대상으로 지정되어 있을 수 있습니다)`,
+        detail: `점술 대상: ${targetNames} (선한 사람 중 1명이 가짜 반응 대상으로 정해져 있어 악마가 아닌데도 예가 나올 수 있습니다)`,
         referencedPlayerIds: chosen.map((c) => c.id),
       });
     }
@@ -585,17 +588,17 @@ export function resolveNightPhase(
     }
   }
 
-  // 6. 스파이 (사망 후에도 매 밤 마도서 열람 가능)
+  // 6. 스파이 (사망 후에도 매 밤 전체 역할표 열람 가능)
   for (const spy of players) {
     if (spy.trueRole === 'spy') {
       results[spy.id]!.push({
-        title: '스파이의 마도서',
+        title: '스파이 전체 역할표',
         headline: !spy.poisoned
-          ? '마을 전체의 최신 마도서가 열렸습니다.'
-          : '중독 상태로 인해 마도서를 열람할 수 없습니다.',
+          ? '마을 전체의 최신 역할표가 열렸습니다.'
+          : '중독 상태로 인해 전체 역할표를 볼 수 없습니다.',
         detail: !spy.poisoned
-          ? '아래 "마도서 열람" 버튼으로 모든 플레이어의 실제 역할·중독·보호 상태를 확인하세요.'
-          : '오늘 밤 독살범 등의 영향으로 마도서 시야가 차단되었습니다.',
+          ? '아래 "스파이 전체 역할표 열람" 버튼으로 모든 친구의 실제 직업·중독·보호 상태를 확인하세요.'
+          : '오늘 밤 독살범 등의 영향으로 시야가 차단되었습니다.',
         isEvilAlert: true,
       });
     }

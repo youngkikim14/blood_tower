@@ -158,7 +158,7 @@ export function LobbyScreen({ room }: LobbyScreenProps): React.ReactElement {
               1. 7~15인(10인 최적화)이 각자 스마트폰으로 비밀 역할과 밤 결과를 확인합니다.
             </p>
             <p className="muted-text">
-              2. 밤마다 능력이 없는 역할도 직감 메모를 선택해 조작 시간으로 정체가 들키지
+              2. 밤마다 능력이 없는 역할도 비밀 메모를 선택해 조작 시간으로 정체가 들키지
               않습니다.
             </p>
             <p className="muted-text">

@@ -140,7 +140,7 @@ export function HelpGuide({
               <div className="step-row">
                 <span className="step-num">5</span>
                 <div>
-                  <strong className="body-text">게임 종료 &amp; 마도서 전체 복기</strong>
+                  <strong className="body-text">게임 종료 &amp; 전체 역할표 공개</strong>
                   <p className="muted-text">
                     악마가 처형되거나 생존자가 2명 이하가 되면 즉시 승패가 결정되고, 모든
                     친구의 진짜 직업·주정뱅이·독살 내역이 한 번에 공개됩니다.
@@ -182,30 +182,30 @@ export function HelpGuide({
                 <div>
                   <strong className="body-text">1일차 밤 (살해 없음, 단서·상견례)</strong>
                   <p className="muted-text">
-                    민수(세탁부)는 &quot;영희·철수 중 1명이 점쟁이&quot; 단서를 받았고,
-                    수진(임프)은 하수인 2명이 누구인지와 가짜 블러프 3직업(시장·성자·군인)을
-                    받았습니다.
+                    민수(세탁부)에게는 앱이 자동으로 &quot;영희 또는 철수 중 1명이
+                    [점쟁이]&quot;라고 알려주었고, 수진(임프)은 하수인 2명이 누구인지와 정체를
+                    속일 <strong>거짓 신분 3직업</strong>(시장·성자·군인)을 받았습니다.
                   </p>
                 </div>
               </div>
               <div className="step-row">
                 <span className="step-num">낮</span>
                 <div>
-                  <strong className="body-text">자유 밀담과 블러핑</strong>
+                  <strong className="body-text">자유 밀담과 거짓 연기</strong>
                   <p className="muted-text">
                     민수가 영희와 구석 밀담으로 &quot;너 점쟁이지?&quot; 확인하며 신뢰를 쌓고,
-                    수진(임프)은 블러프 받은 &quot;군인&quot;인 척 태연하게 연기합니다.
+                    수진(임프)은 게임에 없는 &quot;군인&quot;인 척 태연하게 연기합니다.
                   </p>
                 </div>
               </div>
               <div className="step-row">
                 <span className="step-num">표</span>
                 <div>
-                  <strong className="body-text">과반과 동률(On the Block) 규칙</strong>
+                  <strong className="body-text">과반과 동률(처형 예정 후보) 규칙</strong>
                   <p className="muted-text">
-                    생존 10명 기준 과반은 <strong>5표</strong>입니다. A가 6표를 받으면 처형
-                    후보가 되지만, 이어서 B도 똑같이 <strong>6표(동률)</strong>를 받으면 처형
-                    후보가 해제되어 그날 아무도 처형되지 않습니다. (7표를 얻어야 교체)
+                    생존 10명 기준 과반은 <strong>5표</strong>입니다. A가 6표를 받으면 처형 예정
+                    후보가 되지만, 이어서 B도 똑같이 <strong>6표(동률)</strong>를 받으면 후보가
+                    취소되어 그날 아무도 처형되지 않습니다. (7표를 얻어야 교체)
                   </p>
                 </div>
               </div>
@@ -223,37 +223,42 @@ export function HelpGuide({
           </section>
 
           <section className="surface-panel" style={{ gridColumn: '1 / -1' }}>
-            <h2 className="section-heading">자주 헷갈리는 특수 규칙</h2>
+            <h2 className="section-heading">처음 하면 가장 많이 헷갈리는 규칙 4가지</h2>
             <div className="responsive-grid">
               <div className="role-help-card">
-                <strong className="body-text">주정뱅이 vs 독살범 중독</strong>
+                <strong className="body-text">
+                  세탁부·사서·조사관의 &quot;2명 중 1명&quot; 뜻
+                </strong>
                 <p className="muted-text">
-                  주정뱅이는 본인이 마을주민이라고 믿지만 게임 내내 가짜 정보를 받습니다.
-                  독살범의 독은 그날 밤과 다음 날 낮 동안만 대상을 무력화하며, 독살범이 죽으면
-                  독도 즉시 풀립니다.
+                  내가 고르는 게 아니라 앱이 자동으로 <strong>진짜 그 직업인 1명</strong>과{' '}
+                  <strong>아무나 섞은 1명</strong>을 묶어 보여줍니다. 예를 들어 &quot;철수 또는
+                  영희 중 1명이 [점쟁이]&quot;라면 둘 중 한 명만 진짜 점쟁이이고, 나머지 한
+                  명은 선한 편일 수도 악한 편일 수도 있습니다.
                 </p>
               </div>
               <div className="role-help-card">
-                <strong className="body-text">은둔자와 스파이의 오인정</strong>
+                <strong className="body-text">점쟁이의 &quot;가짜 반응 대상 1명&quot; 함정</strong>
                 <p className="muted-text">
-                  은둔자(선)는 악·하수인·악마로, 스파이(악)는 선·마을주민·외지인으로 감지될 수
-                  있으며 이 능력은 사망한 뒤에도 유지됩니다.
+                  점쟁이가 매 밤 2명을 찍을 때, 악마가 아니어도 무조건 &quot;예&quot;로 뜨는
+                  착한 사람 1명이 게임 시작 시 몰래 정해집니다. 그래서 &quot;아니오&quot;는
+                  확실한 무죄 증거이고, &quot;예&quot;가 나오면 1명을 바꿔 다시 점쳐봐야 합니다.
                 </p>
               </div>
               <div className="role-help-card">
-                <strong className="body-text">임프 자결(스타패스) vs 진홍빛 여인</strong>
+                <strong className="body-text">주정뱅이 vs 독살범 중독 &amp; 잘못 감지</strong>
                 <p className="muted-text">
-                  임프가 밤에 자기 자신을 죽이면 살아있는 하수인이 새 임프가 되며 그날 밤 추가
-                  살해는 없습니다. 낮에 악마가 죽더라도 직전 생존자가 5명 이상이고 건강한
-                  진홍빛 여인이 살아있으면 즉시 승계됩니다.
+                  주정뱅이는 본인이 마을주민이라고 믿지만 게임 내내 거짓 정보를 받고, 독살범의
+                  독은 그날 밤과 내일 낮만 능력을 고장 냅니다. 또 은둔자는 악한 편으로, 스파이는
+                  선한 편으로 잘못 감지될 수 있습니다(죽은 뒤에도 동일).
                 </p>
               </div>
               <div className="role-help-card">
-                <strong className="body-text">집사 투표 &amp; 처녀 · 성자 · 시장</strong>
+                <strong className="body-text">임프 자결 승계 &amp; 집사·처녀·성자·시장</strong>
                 <p className="muted-text">
-                  살아있는 집사는 주인이 찬성해야 투표할 수 있으나 죽으면 제약이 풀립니다.
-                  처녀 첫 피지목(마을주민, 본인 포함)은 지목자 즉시 처형, 성자 처형은 악팀
-                  승리, 생존 3인 무처형(동률 포함)은 시장이 살아있을 때 선팀 승리입니다.
+                  임프가 밤에 본인을 찍어 자결하면 살아있는 하수인이 새 임프가 됩니다(당일 추가
+                  살해 없음). 낮에 악마가 죽더라도 직전 생존자 5명 이상+진홍빛 여인 생존 시
+                  승계됩니다. 살아있는 집사는 주인이 찬성해야 투표 가능하며, 처녀 첫 지목(마을주민)은
+                  지목자 즉시 처형, 성자 처형은 악팀 승리, 3인 무처형(동률 포함)은 시장 승리입니다.
                 </p>
               </div>
             </div>
@@ -288,7 +293,7 @@ export function HelpGuide({
                 <div>
                   <strong className="body-text">밤 1단계 · 전원 동시 행동 제출</strong>
                   <p className="muted-text">
-                    생존자 전원이 각자의 선택(능력 대상 지목 또는 직감 메모)을 제출합니다.
+                    생존자 전원이 각자의 선택(능력 대상 지목 또는 비밀 메모 선택)을 제출합니다.
                     화면에 &quot;몇 명 완료&quot; 카운트만 표시되며, 전원 제출이 끝나면 다음
                     단계로 넘어갑니다.
                   </p>
@@ -322,44 +327,44 @@ export function HelpGuide({
             <h2 className="section-heading">내 직업 유형별 밤 화면 사용법</h2>
             <div className="responsive-grid">
               <div className="role-help-card">
-                <strong className="role-good">유형 A · 직접 대상을 고르는 직업</strong>
+                <strong className="role-good">유형 A · 내가 직접 대상을 고르는 직업</strong>
                 <p className="muted-text">
                   <strong>점쟁이(2명), 독살범(1명), 집사(주인 1명)</strong>는 첫날 밤부터,{' '}
                   <strong>수도승(1명), 임프(1명), 까마귀지기(1명)</strong>는 둘째 밤부터 밤
                   1단계 화면에서 플레이어를 직접 눌러 제출합니다.
                 </p>
                 <p className="role-help-tip">
-                  까마귀지기는 밤에 죽었을 때만 따로 깨우면 정체가 들통나므로, 둘째 밤부터
-                  &quot;만약 오늘 밤 살해당하면 정체를 볼 1명&quot;을 미리 찍어두게 됩니다.
+                  까마귀지기는 밤에 죽었을 때만 따로 고르면 들통나므로, 둘째 밤부터 &quot;만약
+                  오늘 밤 살해당하면 정체를 볼 1명&quot;을 미리 찍어두게 됩니다.
                 </p>
               </div>
 
               <div className="role-help-card">
-                <strong className="role-good">유형 B · 자동으로 단서를 받는 직업</strong>
+                <strong className="role-good">유형 B · 앱이 자동으로 단서를 주는 직업</strong>
                 <p className="muted-text">
                   <strong>세탁부·사서·조사관·요리사</strong>(첫날 밤)와{' '}
                   <strong>공감인·장의사·스파이</strong>(매 밤)는 밤 1단계에서 대상을 고르는
-                  능력이 없습니다. 1단계에서 &quot;직감 메모&quot;를 제출하면 2단계 화면에
-                  단서 카드(또는 스파이 마도서 버튼)가 자동으로 뜹니다.
+                  능력이 없습니다. 1단계에서 &quot;비밀 메모&quot;를 제출하면 2단계 화면에 단서
+                  카드(또는 스파이 전체 역할표 버튼)가 자동으로 뜹니다.
                 </p>
               </div>
 
               <div className="role-help-card">
-                <strong className="role-good">유형 C · 낮/상시 능력 직업</strong>
+                <strong className="role-good">유형 C · 낮이나 조건부로 자동 발동하는 직업</strong>
                 <p className="muted-text">
                   <strong>처녀·처단자·군인·시장·성자·은둔자·진홍빛 여인·남작</strong>도 밤
-                  1단계에 &quot;직감 메모&quot; 선택 화면이 똑같이 뜹니다. 이는 누가 능력자이고
-                  아닌지 조작 시간으로 들키지 않기 위한 보호 장치입니다.
+                  1단계에 &quot;비밀 메모&quot; 선택 화면이 똑같이 뜹니다. 이는 누가 밤
+                  능력자인지 조작 시간으로 들키지 않기 위한 보호 장치입니다.
                 </p>
               </div>
 
               <div className="role-help-card">
                 <strong style={{ color: '#ffd9a0' }}>
-                  오해 주의! &quot;직감 메모&quot;는 공격이 아닙니다
+                  오해 주의! &quot;비밀 메모 선택&quot;은 공격이 아닙니다
                 </strong>
                 <p className="muted-text">
-                  직감 메모 화면에서 친구를 선택해도 그 친구가 죽거나 중독되지 않습니다! 내
-                  개인 메모장에 &quot;N밤 주목&quot; 기록만 남으며, 아무도 고르지 않고 바로
+                  비밀 메모 화면에서 친구를 선택해도 그 친구가 죽거나 중독되지 않습니다! 내 개인
+                  메모장에 &quot;N밤 주목&quot; 기록만 남으며, 아무도 고르지 않고 바로
                   &quot;특이사항 없이 밤 넘기기&quot;를 눌러도 됩니다.
                 </p>
               </div>
@@ -376,8 +381,10 @@ export function HelpGuide({
                 <strong className="body-text">첫날 밤 (1일차 밤)</strong>
                 <p className="muted-text">• 임프의 살해가 일어나지 않습니다 (전원 생존 상태로 낮 시작).</p>
                 <p className="muted-text">• 7인 이상일 때 악마와 하수인이 서로 누군지 알게 됩니다.</p>
-                <p className="muted-text">• 악마에게 게임에 없는 선한 직업 3개(블러프)가 주어집니다.</p>
-                <p className="muted-text">• 세탁부·사서·조사관·요리사 첫날 정보가 도착합니다.</p>
+                <p className="muted-text">
+                  • 악마에게 정체를 숨길 <strong>거짓 신분용 선한 직업 3개</strong>가 주어집니다.
+                </p>
+                <p className="muted-text">• 세탁부·사서·조사관·요리사 첫날 단서가 도착합니다.</p>
               </div>
               <div className="role-help-card">
                 <strong className="body-text">둘째 밤 이후 (2일차 밤~)</strong>
@@ -392,7 +399,7 @@ export function HelpGuide({
           <section className="surface-panel">
             <h2 className="section-heading">첫날 밤 처리 순서</h2>
             <p className="muted-text">
-              독살범이 먼저 중독을 건 뒤 정보직 결과가 계산되므로, 첫날 밤 중독되면 첫날 정보도
+              독살범이 먼저 중독을 건 뒤 정보직 결과가 계산되므로, 첫날 밤 중독되면 첫날 단서도
               거짓으로 나옵니다.
             </p>
             <p className="body-text tabular">1. 주정뱅이 위장 배정 및 악팀 상견례 (7인+)</p>
@@ -409,7 +416,7 @@ export function HelpGuide({
             <h2 className="section-heading">둘째 밤 이후 처리 순서 &amp; 에티켓</h2>
             <p className="muted-text">
               죽은 플레이어는 밤에 입력하지 않아도 자동 대기 처리되어 게임을 지연시키지 않지만,
-              죽은 스파이는 2단계에서 마도서를 계속 볼 수 있습니다.
+              죽은 스파이는 2단계에서 전체 역할표를 계속 볼 수 있습니다.
             </p>
             {ROLE_LIST.filter((r) => r.otherNightOrder !== null)
               .sort((a, b) => a.otherNightOrder! - b.otherNightOrder!)
@@ -531,7 +538,7 @@ export function HelpGuide({
             남작 판은 주민 5 / 외지 2 / 하수인 2 / 악마 1)
           </p>
           <p className="muted-text">
-            7인 이상부터 첫날 밤 악팀 상견례와 악마 블러프 3개가 제공되며, 5~6인은 소규모
+            7인 이상부터 첫날 밤 악팀 상견례와 거짓 신분 3직업이 제공되며, 5~6인은 소규모
             규칙으로 악팀도 서로를 모른 채 시작합니다.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>

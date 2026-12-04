@@ -170,14 +170,31 @@ describe('Trouble Brewing 셋업 및 인원 배분', () => {
     expect(projectPublicState(activeState).revealGrimoire).toBeNull();
   });
 
-  it('22종 모든 캐릭터가 도움말용 시점 라벨, 밤 조작법, 실전 팁을 포함한다', () => {
+  it('22종 모든 캐릭터가 도움말용 시점 라벨, 밤 조작법, 실전 팁을 포함하고 난해한 보드게임 용어를 쓰지 않는다', () => {
+    const bannedTerms = [
+      '레드 헤링',
+      '레드헤링',
+      '토큰',
+      '스타패스',
+      '오인정',
+      '패시브',
+      '메타 추리',
+      'On the Block',
+      '블러프',
+    ];
     expect(ROLE_LIST).toHaveLength(22);
     for (const r of ROLE_LIST) {
       expect(r.timingLabel.length).toBeGreaterThan(0);
       expect(r.abilitySummary.length).toBeGreaterThan(0);
       expect(r.abilityDetail.length).toBeGreaterThan(0);
       expect(r.playTip.length).toBeGreaterThan(0);
-      expect(getRoleNightGuide(r).length).toBeGreaterThan(0);
+      const nightGuide = getRoleNightGuide(r);
+      expect(nightGuide.length).toBeGreaterThan(0);
+
+      const combined = `${r.timingLabel} ${r.abilitySummary} ${r.abilityDetail} ${r.playTip} ${nightGuide}`;
+      for (const term of bannedTerms) {
+        expect(combined).not.toContain(term);
+      }
     }
   });
 });

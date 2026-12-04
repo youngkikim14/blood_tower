@@ -111,7 +111,7 @@ function getNightPromptForPlayer(
       nightNumber: state.dayNumber,
       mode: 'none',
       instruction:
-        '오늘 밤 직감으로 의심되거나 주목할 플레이어 1명을 메모용으로 선택하거나 바로 넘어가세요. (메타 추리 방지용 공통 단계)',
+        '오늘 밤 의심되는 친구 1명을 비밀 메모로 남기거나 바로 넘어가세요. (골라도 아무 공격이나 능력이 일어나지 않으며, 조작 시간으로 정체가 들키지 않게 모두가 거치는 단계입니다)',
       eligibleTargetIds: otherIds,
       submitted: Boolean(submission),
       submittedTargetIds: submission?.targetIds ?? [],

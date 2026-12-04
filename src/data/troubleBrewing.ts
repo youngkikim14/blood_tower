@@ -32,12 +32,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Washerwoman',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '첫날 밤 정보',
-    abilitySummary: '첫날 밤, 플레이어 2명 중 1명이 특정 마을주민임을 알게 됩니다.',
+    timingLabel: '첫날 밤 자동 정보',
+    abilitySummary: '첫날 밤, 앱이 골라준 2명 중 1명이 어떤 마을주민인지 알게 됩니다.',
     abilityDetail:
-      '첫날 밤에만 깨어나 마을주민 직업 이름 1개와 플레이어 2명을 확인합니다. 두 명 중 정확히 한 명이 그 마을주민입니다(중독/취함 시 거짓 정보).',
+      '내가 누굴 고르는 게 아니라 첫날 밤에 앱이 자동으로 "철수 또는 영희 중 1명이 [점쟁이]입니다" 같은 단서를 줍니다. 둘 중 1명만 진짜 그 직업이고, 다른 1명은 섞여 나온 아무 사람입니다(중독이나 주정뱅이 상태면 거짓 단서).',
     playTip:
-      '첫날 얻은 두 사람과 밀담해 누가 그 직업인지 확인하면 둘 다 선한 편일 가능성이 높아집니다. 단, 주정뱅이는 세탁부에게 마을주민으로 잡히지 않습니다.',
+      '안내받은 2명과 낮에 따로 대화해 누가 그 직업인지 확인하면, 그 사람은 확실한 선한 편입니다. 단, 주정뱅이는 세탁부 단서에 잡히지 않습니다.',
     firstNightOrder: 5,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -50,12 +50,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Librarian',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '첫날 밤 정보',
-    abilitySummary: '첫날 밤, 플레이어 2명 중 1명이 특정 외지인임을(또는 없음을) 알게 됩니다.',
+    timingLabel: '첫날 밤 자동 정보',
+    abilitySummary: '첫날 밤, 앱이 골라준 2명 중 1명이 어떤 외지인인지(또는 0명인지) 알게 됩니다.',
     abilityDetail:
-      '첫날 밤에만 깨어나 외지인 직업 이름 1개와 플레이어 2명을 확인합니다. 외지인이 게임에 없다면 "외지인 없음"을 봅니다. 주정뱅이도 외지인으로 잡힙니다.',
+      '내가 누굴 고르는 게 아니라 첫날 밤에 앱이 자동으로 "민수 또는 지수 중 1명이 [주정뱅이]입니다"처럼 알려주거나, 외지인이 없으면 "외지인 0명"이라고 알려줍니다.',
     playTip:
-      '10인 게임에서 "외지인 없음"을 봤다면 남작이 없는 판일 가능성이 큽니다. 반대로 주정뱅이 정보를 봤다면 두 사람 중 1명이 가짜 정보를 받고 있으니 빨리 알려주세요.',
+      '10인 게임에서 "외지인 없음"이 떴다면 하수인 중 남작이 없을 가능성이 큽니다. 반대로 주정뱅이 단서를 봤다면 두 사람 중 1명이 가짜 정보를 받고 있으니 꼭 알려주세요.',
     firstNightOrder: 6,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -68,12 +68,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Investigator',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '첫날 밤 정보',
-    abilitySummary: '첫날 밤, 플레이어 2명 중 1명이 특정 하수인임을 알게 됩니다.',
+    timingLabel: '첫날 밤 자동 정보',
+    abilitySummary: '첫날 밤, 앱이 골라준 2명 중 1명이 어떤 악한 하수인인지 알게 됩니다.',
     abilityDetail:
-      '첫날 밤에만 깨어나 하수인 직업 이름 1개와 플레이어 2명을 확인합니다. 두 명 중 한 명이 그 하수인입니다(은둔자가 오인될 수 있음).',
+      '내가 누굴 고르는 게 아니라 첫날 밤에 앱이 자동으로 "민수 또는 철수 중 1명이 [독살범]입니다" 같은 단서를 줍니다. 둘 중 1명이 그 하수인이고 다른 1명은 섞인 사람입니다(은둔자가 하수인으로 잘못 잡힐 수 있음).',
     playTip:
-      '두 사람 중 한 명이 하수인이라는 강력한 단서입니다. 특히 본 하수인이 "남작"이라면 외지인이 2명 추가되었다는 뜻이므로 마을 전체 추리에 큰 힌트가 됩니다.',
+      '둘 중 1명이 확실한 악한 편(또는 은둔자)이라는 강한 단서입니다. 특히 본 하수인이 "남작"이라면 게임에 외지인이 2명 들어왔다는 뜻이므로 큰 힌트가 됩니다.',
     firstNightOrder: 7,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -86,12 +86,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Chef',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '첫날 밤 정보',
-    abilitySummary: '첫날 밤, 이웃해 앉은 악한 플레이어 쌍이 몇 쌍인지 알게 됩니다.',
+    timingLabel: '첫날 밤 자동 정보',
+    abilitySummary: '첫날 밤, 바로 옆자리에 나란히 앉은 악한 사람 쌍이 몇 쌍인지 압니다.',
     abilityDetail:
-      '첫날 밤에만 원형 좌석 기준으로 서로 바로 옆에 앉아있는 악한 플레이어 쌍의 개수를 확인합니다. 악 3명이 나란히 앉으면 2쌍입니다.',
+      '첫날 밤에 앱이 원형 좌석 기준으로 서로 바로 옆에 붙어 앉은 악한 사람 쌍의 개수를 자동으로 알려줍니다(예: 악 2명이 나란히 앉으면 1쌍, 3명이 나란히 앉으면 2쌍).',
     playTip:
-      '0쌍이면 악팀이 서로 떨어져 앉았다는 뜻이고, 1쌍 이상이면 누군가 바로 옆 사람과 한패입니다. 첫날 밤 정보가 끝나면 다른 역할로 위장하지 말고 공유 시점을 잡으세요.',
+      '0쌍이면 악한 팀끼리 떨어져 앉았다는 뜻이고, 1쌍 이상이면 누군가 바로 옆 친구와 한패입니다. 첫날 정보를 얻고 난 뒤에는 편하게 공유해 추리를 도우세요.',
     firstNightOrder: 8,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -104,12 +104,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Empath',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '매 밤 정보',
-    abilitySummary: '매일 밤, 살아있는 양옆 이웃 중 악한 플레이어가 몇 명인지 압니다.',
+    timingLabel: '매 밤 자동 정보',
+    abilitySummary: '매일 밤, 살아있는 양옆 이웃 중 악한 사람이 몇 명(0~2)인지 압니다.',
     abilityDetail:
-      '죽은 플레이어는 건너뛰고 가장 가까운 살아있는 왼쪽·오른쪽 이웃 중 악한 플레이어 수(0~2)를 매일 밤 확인합니다.',
+      '매일 밤 앱이 자동으로 내 양옆에 앉은 "살아있는" 이웃 중 악한 사람이 몇 명인지 숫자로 알려줍니다. 바로 옆 사람이 죽으면 건너뛰고 그 다음 살아있는 이웃을 봅니다.',
     playTip:
-      '양옆 사람이 처형되거나 죽으면 그 다음 살아있는 사람으로 대상이 바뀝니다! 숫자가 0에서 1로 바뀌었다면 새로 인접한 사람이 악팀일 확률이 매우 높습니다.',
+      '어젯밤까지 0명이었는데 옆 사람이 죽고 나서 숫자가 1명으로 바뀌었다면, 새로 인접해진 사람이 악한 팀일 확률이 매우 높습니다.',
     firstNightOrder: 9,
     otherNightOrder: 6,
     firstNightAction: 'none',
@@ -122,17 +122,17 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Fortune Teller',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '매 밤 2인 선택',
-    abilitySummary: '매일 밤, 2명을 선택해 그중 악마가 있는지 확인합니다. (선인 1명 오인)',
+    timingLabel: '매 밤 2명 선택',
+    abilitySummary: '매일 밤 2명을 직접 골라 그중에 악마가 있는지 "예/아니오"로 확인합니다.',
     abilityDetail:
-      '매일 밤 2명(본인 포함 가능)을 지목하면 그중 악마가 있는지 예/아니오로 봅니다. 단, 선한 플레이어 중 고정 지정된 1명(레드 헤링)도 악마로 반응합니다.',
+      '매일 밤 2명(본인 포함 가능)을 고르면 그중에 악마(임프)가 있는지 예/아니오로 알려줍니다. 단, 게임 시작 시 착한 사람 중 딱 1명이 "가짜 반응 대상"으로 몰래 지정되어 있어, 그 사람을 찍어도 "예"가 뜹니다.',
     playTip:
-      '"아니오"가 나오면 두 명 모두 악마가 아니라는 귀중한 증거입니다! "예"가 나왔다면 두 명 중 1명과 다른 사람을 섞어 다시 점쳐 악마인지 가짜 반응(레드 헤링)인지 구분하세요.',
+      '"아니오"가 나오면 두 명 모두 악마가 아니라는 100% 확실한 증거입니다! "예"가 떴다면 두 명 중 1명과 다른 사람을 섞어 다시 점쳐, 진짜 악마인지 가짜 반응 대상인지 가려내세요.',
     firstNightOrder: 10,
     otherNightOrder: 7,
     firstNightAction: 'pick_two_any',
     otherNightAction: 'pick_two_any',
-    actionInstruction: '점술을 볼 플레이어 2명을 선택하세요.',
+    actionInstruction: '악마가 있는지 확인해 볼 플레이어 2명을 선택하세요.',
     isActivePreference: true,
   },
   undertaker: {
@@ -141,12 +141,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Undertaker',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '둘째 밤~ 정보',
-    abilitySummary: '오늘 낮에 처형으로 죽은 플레이어가 있다면 그 실제 역할을 압니다.',
+    timingLabel: '둘째 밤~ 자동 정보',
+    abilitySummary: '오늘 낮 투표로 처형된 사람이 있다면 그 사람의 진짜 직업을 압니다.',
     abilityDetail:
-      '둘째 밤부터 낮 투표(또는 처녀 능력)로 처형된 플레이어의 실제 캐릭터를 확인합니다. 주정뱅이는 주정뱅이로 보입니다.',
+      '둘째 밤부터 낮 투표(또는 처녀 능력)로 처형되어 죽은 사람이 있을 때, 앱이 자동으로 그 사람의 실제 직업을 알려줍니다. 주정뱅이는 "주정뱅이"로 보입니다.',
     playTip:
-      '처형당한 사람이 말하던 직업과 다른 직업이 나왔다면 거짓말쟁이(악팀)였거나 당신이 중독/주정뱅이 상태입니다. 살아남아 정보를 모으는 게 중요합니다.',
+      '처형당한 친구가 낮에 주장하던 직업과 다르게 나왔다면 거짓말을 한 악한 팀이었거나, 내가 독살범에게 중독/주정뱅이 상태라는 뜻입니다.',
     firstNightOrder: null,
     otherNightOrder: 8,
     firstNightAction: 'none',
@@ -159,17 +159,17 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Monk',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '둘째 밤~ 1인 보호',
-    abilitySummary: '둘째 밤부터 자신을 제외한 1명을 악마의 살해로부터 보호합니다.',
+    timingLabel: '둘째 밤~ 1명 보호',
+    abilitySummary: '둘째 밤부터 매일 밤 본인 외 1명을 골라 악마의 살해로부터 지켜줍니다.',
     abilityDetail:
-      '둘째 밤부터 매일 밤 본인을 제외한 플레이어 1명을 선택하면 그날 밤 악마의 공격으로부터 안전해집니다(독은 막지 못함).',
+      '둘째 밤부터 매일 밤 본인을 제외한 친구 1명을 선택하면, 오늘 밤 임프가 그 사람을 죽이려 해도 죽지 않습니다(독살범의 중독은 막지 못함).',
     playTip:
-      '공감인·점쟁이·장의사처럼 악마가 노릴 만한 핵심 정보직을 몰래 지켜 밤 사망자 0명을 만들어 보세요. 내가 수도승임을 너무 일찍 밝히면 악마가 나부터 죽이려 합니다.',
+      '점쟁이·공감인·장의사처럼 임프가 노릴 만한 핵심 정보직을 몰래 지켜 밤 사망자를 0명으로 만들어 보세요. 내가 수도승임을 너무 일찍 말하면 악마가 나부터 노립니다.',
     firstNightOrder: null,
     otherNightOrder: 2,
     firstNightAction: 'none',
     otherNightAction: 'pick_one_other',
-    actionInstruction: '오늘 밤 악마로부터 보호할 플레이어 1명을 선택하세요 (본인 제외).',
+    actionInstruction: '오늘 밤 악마의 공격으로부터 지켜줄 플레이어 1명을 선택하세요 (본인 제외).',
     isActivePreference: true,
   },
   ravenkeeper: {
@@ -178,17 +178,17 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Ravenkeeper',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '사망한 밤 발동',
-    abilitySummary: '밤에 살해당하면 깨어나 플레이어 1명의 실제 역할을 확인합니다.',
+    timingLabel: '밤 사망 시 정체 확인',
+    abilitySummary: '밤에 죽임을 당하면 친구 1명의 진짜 직업을 확인할 수 있습니다.',
     abilityDetail:
-      '메타 추리 방지를 위해 둘째 밤부터 사망 시 정체를 확인할 대상 1명을 미리 지정하며, 실제로 그날 밤 사망하면 즉시 해당 플레이어의 역할을 봅니다.',
+      '죽었을 때만 따로 폰을 조작하면 남에게 들통나기 때문에, 둘째 밤부터 "오늘 밤 내가 죽으면 정체를 볼 1명"을 미리 지정해 둡니다. 실제로 그날 밤 죽으면 즉시 그 사람의 직업을 봅니다.',
     playTip:
-      '악마가 나를 밤에 죽이도록 유도하기 위해 중요한 정보직(점쟁이·공감인 등)인 척 연기를 해보는 것도 좋은 전략입니다. 가장 의심되는 1명을 미리 찍어두세요.',
+      '일부러 중요한 정보직(점쟁이·공감인 등)인 척 연기를 해서 임프가 나를 밤에 죽이도록 유도해 보세요. 가장 의심되는 친구 1명을 미리 찍어두면 좋습니다.',
     firstNightOrder: null,
     otherNightOrder: 5,
     firstNightAction: 'none',
     otherNightAction: 'preselect_ravenkeeper',
-    actionInstruction: '만약 오늘 밤 살해당한다면 역할을 확인할 1명을 미리 지정하세요.',
+    actionInstruction: '만약 오늘 밤 살해당한다면 직업을 확인할 1명을 미리 지정하세요.',
     isActivePreference: true,
   },
   virgin: {
@@ -197,12 +197,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Virgin',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '낮 피지목 발동',
-    abilitySummary: '처음 지목당했을 때, 지목자가 마을주민이면 지목자가 즉시 처형됩니다.',
+    timingLabel: '낮 첫 지목 시 자동 발동',
+    abilitySummary: '처음 처형 지목을 당했을 때, 지목한 사람이 마을주민이면 지목자가 즉시 처형됩니다.',
     abilityDetail:
-      '게임 중 첫 피지목 시 지목자가 마을주민(또는 마을주민으로 등록된 스파이)이라면 투표 없이 지목자가 즉시 처형되고 그날 낮이 끝납니다.',
+      '게임 중 처음으로 처형 후보로 지목당했을 때, 나를 지목한 사람이 진짜 마을주민(또는 마을주민으로 잘못 감지된 스파이)이라면 투표 없이 그 사람이 즉시 처형되고 그날 낮이 바로 끝납니다.',
     playTip:
-      '첫날 믿을 만한 마을주민(예: 첫날 밤 정보를 이미 쓴 세탁부·요리사)에게 나를 지목해 달라고 하거나, 나 자신을 직접 지목해 선한 팀임을 확실히 증명할 수 있습니다.',
+      '첫날 이미 단서를 다 쓴 마을주민(세탁부·요리사 등)에게 나를 지목해 달라고 하거나, 나 자신을 직접 지목해 내가 확실한 선한 편임을 증명할 수 있습니다.',
     firstNightOrder: null,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -216,11 +216,11 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     category: 'townsfolk',
     team: 'good',
     timingLabel: '낮 1회 공개 사격',
-    abilitySummary: '게임 중 1회, 낮에 공개적으로 1명을 지목해 악마라면 즉시 처치합니다.',
+    abilitySummary: '게임 중 1번, 낮에 공개적으로 1명을 쏴서 악마라면 즉시 죽입니다.',
     abilityDetail:
-      '낮 동안 언제든 1회 공개 선언으로 대상을 쏠 수 있습니다. 대상이 실제 악마라면 즉시 사망합니다(모든 플레이어가 블러프로 선언 버튼 사용 가능).',
+      '낮 동안 언제든 1번 "처단자 공개 선언" 버튼으로 친구 1명을 쏠 수 있습니다. 대상이 실제 악마(임프)라면 즉시 사망합니다(다른 사람들도 가짜 선언은 1번 해볼 수 있습니다).',
     playTip:
-      '초반에 아무나 쏘지 말고, 유력한 악마 후보가 모였을 때 쏘세요. 설령 빗나가더라도 살아있는 다른 처단자가 없다면 마을 사람들이 당신을 믿는 근거가 되기도 합니다.',
+      '초반에 감으로 쏘지 말고 유력한 악마 후보가 좁혀졌을 때 쓰세요. 설령 빗나가더라도 다른 처단자가 나타나지 않으면 선한 편으로 신뢰를 얻는 데 도움이 됩니다.',
     firstNightOrder: null,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -233,12 +233,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Soldier',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '상시 패시브',
-    abilitySummary: '밤에 악마의 능력으로 죽지 않습니다.',
+    timingLabel: '자동 발동 (버튼 없음)',
+    abilitySummary: '밤에 악마의 공격을 받아도 죽지 않습니다.',
     abilityDetail:
-      '중독 상태가 아닌 한, 임프가 밤에 군인을 지목하더라도 살해가 실패하고 밤 사망자가 발생하지 않습니다.',
+      '독살범에게 중독된 상태가 아닌 한, 임프가 밤에 나를 죽이려고 찍어도 실패하여 그날 밤 아무도 죽지 않습니다.',
     playTip:
-      '일부러 중요한 정보직인 척 블러프해서 악마가 밤에 나에게 공격을 낭비하게 만드세요! 단, 독살범에게 중독되면 죽을 수 있으니 주의하세요.',
+      '일부러 중요한 정보직인 척 거짓 연기해서 임프가 밤에 나에게 공격을 낭비하게 만들어 보세요! 단, 독살범에게 중독되면 죽을 수 있으니 조심하세요.',
     firstNightOrder: null,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -251,12 +251,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Mayor',
     category: 'townsfolk',
     team: 'good',
-    timingLabel: '상시/종반 승리 조건',
-    abilitySummary: '생존자 3명이고 낮 처형이 없으면 선 팀 승리. 밤 공격이 튕길 수 있습니다.',
+    timingLabel: '자동 발동 / 3인 승리 조건',
+    abilitySummary: '생존자 3명이고 처형이 없으면 선 팀 승리. 밤 공격이 다른 사람에게 튕길 수 있습니다.',
     abilityDetail:
-      '생존자가 정확히 3명인 날 처형 없이(동률 포함) 밤으로 넘어가면 선 팀이 승리합니다. 밤에 악마에게 공격당하면 다른 플레이어가 대신 죽을 수 있습니다.',
+      '살아있는 사람이 정확히 3명인 날 아무도 처형되지 않고(동률 포함) 밤으로 넘어가면 선한 팀이 즉시 승리합니다. 밤에 임프가 시장을 죽이려 하면 다른 사람이 대신 죽을 수 있습니다.',
     playTip:
-      '최종 3인이 남았을 때 처형 투표를 하지 않고(또는 동률을 만들어) 밤으로 넘어가면 즉시 승리합니다! 마지막 날까지 살아남아 신뢰를 얻는 것이 핵심입니다.',
+      '최후의 3인이 남았을 때 투표를 부결시키거나 동률을 만들어 처형 없이 밤으로 넘기면 선 팀이 바로 이깁니다! 끝까지 살아남아 신뢰를 얻는 것이 핵심입니다.',
     firstNightOrder: null,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -270,11 +270,11 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     category: 'outsider',
     team: 'good',
     timingLabel: '매 밤 주인 선택',
-    abilitySummary: '매일 밤 주인 1명을 고르며, 다음 날 주인이 투표할 때만 투표할 수 있습니다.',
+    abilitySummary: '매일 밤 주인 1명을 고르며, 다음 날 주인이 찬성할 때만 나도 찬성할 수 있습니다.',
     abilityDetail:
-      '살아있는 동안 매일 밤 본인을 제외한 주인 1명을 지정합니다. 다음 낮 투표에서 주인이 찬성할 때만 찬성할 수 있으며, 사망 시 제약이 사라집니다.',
+      '살아있는 동안 매일 밤 본인을 제외한 주인 1명을 고릅니다. 다음 날 낮 투표에서 그 주인이 찬성해야만 나도 찬성할 수 있습니다(죽으면 이 제한이 사라져 유령표를 자유롭게 씁니다).',
     playTip:
-      '가장 믿을 만한 선한 사람을 주인으로 고르세요. 설령 처형되어 죽더라도 죽은 뒤에는 주인 제약이 없어져 유령 투표 1회를 자유롭게 쓸 수 있습니다.',
+      '가장 믿을 만한 선한 친구를 주인으로 고르세요. 투표에서 주인보다 순서가 먼저라면 앱이 "주인 대기"로 묶어주었다가 주인의 선택에 맞춰 자동 반영합니다.',
     firstNightOrder: 11,
     otherNightOrder: 9,
     firstNightAction: 'pick_one_other',
@@ -288,12 +288,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Drunk',
     category: 'outsider',
     team: 'good',
-    timingLabel: '비밀 위장 상태',
-    abilitySummary: '자신이 마을주민이라고 믿지만 실제로는 외지인이며 능력이 작동하지 않습니다.',
+    timingLabel: '비밀 위장 (본인도 모름)',
+    abilitySummary: '자신이 선한 마을주민이라고 믿지만 실제로는 외지인이며 능력이 작동하지 않습니다.',
     abilityDetail:
-      '플레이어 화면에는 덱에 없는 마을주민 역할로 표시되지만, 실제로는 주정뱅이여서 얻는 정보는 거짓이며 처녀/처단자/군인/시장 등 능력도 발동하지 않습니다.',
+      '내 화면에는 게임에 없는 다른 마을주민 직업으로 표시되지만, 실제로는 주정뱅이라서 받는 단서가 거짓이며 처녀·처단자·군인·시장 같은 능력도 발동하지 않습니다.',
     playTip:
-      '내 정보가 다른 사람들의 추리와 계속 어긋나거나, 처녀/처단자 능력이 발동하지 않았다면 "혹시 내가 주정뱅이인가?" 의심하고 마을과 상의해 보세요.',
+      '내 정보가 다른 친구들 이야기와 계속 어긋나거나 처녀·처단자 능력이 안 터졌다면 "혹시 내가 주정뱅이인가?" 의심하고 함께 추리해 보세요.',
     firstNightOrder: 1,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -306,12 +306,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Recluse',
     category: 'outsider',
     team: 'good',
-    timingLabel: '상시/사망 후 오인정',
-    abilitySummary: '선한 팀이지만 악한 팀·하수인·악마로 잘못 감지될 수 있습니다(사망 후 포함).',
+    timingLabel: '자동 발동 (죽은 뒤에도 유지)',
+    abilitySummary: '착한 선한 편이지만 남의 능력에 악한 팀·하수인·악마로 잘못 잡힐 수 있습니다.',
     abilityDetail:
-      '조사관, 요리사, 공감인, 점쟁이, 장의사, 처단자 등의 판정 시 사망 여부와 무관하게 악팀/하수인/악마로 오인될 수 있습니다.',
+      '조사관·요리사·공감인·점쟁이·장의사·처단자 등의 능력에 걸렸을 때, 죽은 뒤에도 악한 팀이나 하수인·악마로 잘못 감지될 수 있습니다.',
     playTip:
-      '공감인이나 점쟁이, 조사관의 추리를 혼란스럽게 만들 수 있으므로, 적절한 시점에 내가 은둔자임을 밝혀 선 팀의 오해를 풀어주는 것이 좋습니다.',
+      '공감인이나 점쟁이의 단서를 헷갈리게 만들 수 있으니, 의심을 너무 많이 받기 전에 적당한 시점에 "내가 은둔자다"라고 밝혀 오해를 푸세요.',
     firstNightOrder: null,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -324,12 +324,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Saint',
     category: 'outsider',
     team: 'good',
-    timingLabel: '낮 처형 시 패배',
-    abilitySummary: '낮에 처형되어 사망하면 선한 팀이 즉시 패배합니다.',
+    timingLabel: '낮 처형 시 즉시 패배',
+    abilitySummary: '낮 투표로 처형당해 죽으면 선한 팀이 즉시 패배합니다.',
     abilityDetail:
-      '중독 상태가 아닌 성자가 낮 투표로 처형되면 악한 팀이 즉시 승리합니다(밤 사망이나 처단자 사격은 해당되지 않음).',
+      '독살범에게 중독되지 않은 성자가 낮 투표로 처형되면 악한 팀이 곧바로 승리합니다(밤에 임프에게 죽거나 처단자에게 맞는 것은 패배하지 않습니다).',
     playTip:
-      '절대 처형 후보에 오르지 않도록 조심하세요! 단, 악마가 성자를 사칭해 처형을 피하려는 경우가 많으므로 사서·조사관 등의 확인과 함께 신중히 어필해야 합니다.',
+      '절대 처형당하지 않도록 조심하세요! 다만 악마가 살려고 성자인 척 연기하는 경우도 많으니 사서·조사관의 단서와 함께 신중히 설득하세요.',
     firstNightOrder: null,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -342,12 +342,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Poisoner',
     category: 'minion',
     team: 'evil',
-    timingLabel: '매 밤 1인 중독',
-    abilitySummary: '매일 밤 1명을 선택해 오늘 밤과 내일 낮 동안 중독시킵니다.',
+    timingLabel: '매 밤 1명 중독',
+    abilitySummary: '매일 밤 1명을 골라 오늘 밤과 내일 낮 동안 능력을 고장 내고 거짓 정보를 줍니다.',
     abilityDetail:
-      '중독된 플레이어는 능력이 무효화되거나 거짓 정보를 받습니다. 독살범이 사망하면 기존 독은 즉시 풀립니다.',
+      '중독된 플레이어는 능력이 작동하지 않거나 틀린 단서를 받게 됩니다(본인은 중독된 줄 모릅니다). 독살범이 죽으면 걸려 있던 독은 즉시 풀립니다.',
     playTip:
-      '첫날 밤에는 점쟁이·공감인·요리사 등 정보직을 맞히고, 중반 이후에는 처단자·처녀·시장·군인 같은 위협적인 역할을 중독시켜 무력화하세요.',
+      '첫날 밤에는 점쟁이·공감인·요리사 같은 정보직을 노리고, 중반 이후에는 처단자·처녀·시장·군인 같은 위협적인 상대를 중독시켜 무력화하세요.',
     firstNightOrder: 4,
     otherNightOrder: 1,
     firstNightAction: 'pick_one_any',
@@ -361,12 +361,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Spy',
     category: 'minion',
     team: 'evil',
-    timingLabel: '매 밤 마도서 열람',
-    abilitySummary: '매일 밤 전체 역할표(마도서)를 봅니다. 선한 팀·마을주민·외지인으로 오인될 수 있습니다.',
+    timingLabel: '매 밤 전체 역할표 열람',
+    abilitySummary: '매일 밤 모든 사람의 진짜 역할표를 훔쳐봅니다. 선한 편으로 잘못 감지될 수도 있습니다.',
     abilityDetail:
-      '사망 후에도 매일 밤 모든 플레이어의 실제 직업, 주정뱅이 여부, 중독, 수도승 보호 상태를 열람합니다. 정보직이나 처녀 판정 시 선한 팀/마을주민으로 잘못 감지될 수 있습니다.',
+      '죽은 뒤에도 매일 밤 "전체 역할표" 버튼으로 모든 친구의 실제 직업·주정뱅이·중독·보호 상태를 열람합니다. 남의 조사나 처녀 지목 시 선한 편/마을주민으로 잘못 잡힐 수 있습니다.',
     playTip:
-      '게임에 없는 선한 역할이나 주정뱅이가 믿고 있는 역할 정보를 독살범·임프와 은밀히 공유해 완벽한 알리바이를 짜세요. 죽은 뒤에도 마도서를 계속 볼 수 있습니다.',
+      '게임에 없는 선한 직업으로 당당하게 연기하고, 밤에 훔쳐본 핵심 정보(누가 점쟁이·수도승·주정뱅이인지)를 낮에 임프·독살범과 몰래 공유하세요.',
     firstNightOrder: 12,
     otherNightOrder: 10,
     firstNightAction: 'none',
@@ -379,12 +379,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Scarlet Woman',
     category: 'minion',
     team: 'evil',
-    timingLabel: '악마 사망 시 승계',
-    abilitySummary: '생존자가 5명 이상일 때 악마가 죽으면 새로운 임프가 됩니다.',
+    timingLabel: '악마 사망 시 자동 승계',
+    abilitySummary: '생존자가 5명 이상일 때 악마(임프)가 죽으면 내가 새로운 임프가 됩니다.',
     abilityDetail:
-      '악마 사망 직전 기준 생존자가 5명 이상이고 중독 상태가 아니라면, 즉시 새로운 임프로 승계되어 공지 없이 게임을 이어갑니다.',
+      '임프가 죽기 직전 기준 생존자가 5명 이상이고 중독 상태가 아니라면, 공지 없이 자신이 즉시 새로운 임프가 되어 게임을 이어갑니다.',
     playTip:
-      '악마의 든든한 보험입니다! 낮에 의심받지 않도록 조용히 신뢰를 쌓아두어야, 나중에 임프가 처형되거나 처단자에게 맞아도 끝까지 살아남아 역전할 수 있습니다.',
+      '악마의 보험 역할입니다! 낮에 절대 의심받지 않도록 조용히 선한 편처럼 행동해, 임프가 먼저 처형당하더라도 끝까지 살아남아 역전하세요.',
     firstNightOrder: null,
     otherNightOrder: 3,
     firstNightAction: 'none',
@@ -397,12 +397,12 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Baron',
     category: 'minion',
     team: 'evil',
-    timingLabel: '게임 셋업 변형',
-    abilitySummary: '게임 셋업 시 외지인이 2명 추가됩니다(마을주민 -2, 외지인 +2).',
+    timingLabel: '시작 시 인원 구성 변경',
+    abilitySummary: '게임 시작 시 선한 마을주민 2명을 빼고 대신 외지인 2명을 추가합니다.',
     abilityDetail:
-      '남작이 포함되면 외지인이 2명 늘어나므로, 10인 게임에서도 주정뱅이·은둔자·성자·집사 중 2명이 투입됩니다.',
+      '남작이 포함되면 착한 정보직이 2명 줄고, 대신 마을을 헷갈리게 만드는 외지인(주정뱅이·은둔자·성자·집사 중 2명)이 게임에 들어갑니다.',
     playTip:
-      '당신이 살아있는 것만으로도 선 팀 정보직 2명이 줄고 방해꾼 외지인 2명이 들어옵니다! 낮에 처형당해 죽어도 이미 역할 구성을 망가뜨렸기 때문에 악팀에 큰 이득입니다.',
+      '게임 시작 순간 이미 역할을 다 해낸 셈입니다! 낮에 대신 처형당해 임프에게 가는 의심을 돌리더라도 팀에 큰 손해가 없습니다.',
     firstNightOrder: null,
     otherNightOrder: null,
     firstNightAction: 'none',
@@ -415,17 +415,17 @@ export const ROLES: Record<RoleId, RoleDefinition> = {
     nameEn: 'Imp',
     category: 'demon',
     team: 'evil',
-    timingLabel: '둘째 밤~ 1인 살해',
-    abilitySummary: '둘째 밤부터 매일 밤 1명을 죽입니다. 자결 시 하수인이 임프가 됩니다.',
+    timingLabel: '둘째 밤~ 1명 살해',
+    abilitySummary: '둘째 밤부터 매일 밤 1명을 죽입니다. 자결하면 살아있는 하수인이 임프가 됩니다.',
     abilityDetail:
-      '둘째 밤부터 1명을 살해합니다. 자기 자신을 지목해 자결하면(보호받지 않았을 때) 살아있는 하수인 1명이 새 임프로 승계되며 그날 밤 추가 살해는 없습니다.',
+      '둘째 밤부터 1명을 골라 살해합니다. 밤에 자기 자신을 찍어 자결하면(수도승 보호를 안 받았을 때) 살아있는 하수인 1명이 새 임프로 승계되며 그날 밤 추가 살해는 없습니다.',
     playTip:
-      '첫날 밤 받은 블러프 3개 중 하나로 정체를 위장하세요. 내가 처형당할 위기가 오면 밤에 자기 자신을 찍어(스타패스) 신뢰받는 하수인에게 악마 자리를 넘기는 고도의 전략이 가능합니다!',
+      '첫날 밤 받은 "거짓 신분용 선한 직업 3개" 중 하나로 정체를 속이세요. 내가 의심받아 몰릴 때 밤에 자결해 믿음직한 하수인에게 악마 자리를 넘기는 전략도 가능합니다!',
     firstNightOrder: null,
     otherNightOrder: 4,
     firstNightAction: 'none',
     otherNightAction: 'pick_one_any',
-    actionInstruction: '살해할 플레이어 1명을 선택하세요 (자결 시 살아있는 하수인에게 승계).',
+    actionInstruction: '살해할 플레이어 1명을 선택하세요 (본인 선택 시 살아있는 하수인이 새 임프가 됨).',
     isActivePreference: true,
   },
 };
@@ -442,29 +442,29 @@ export function getRoleNightGuide(role: RoleDefinition): string {
     case 'librarian':
     case 'investigator':
     case 'chef':
-      return '첫날 밤: 1단계 직감 메모 후 2단계에 자동 단서 수신 / 둘째 밤~: 직감 메모 후 평온한 밤 확인';
+      return '첫날 밤: 1단계 비밀 메모 선택 후 2단계에 자동 단서 확인 / 둘째 밤~: 메모 후 평온한 밤 확인';
     case 'empath':
-      return '매 밤: 1단계 직감 메모 제출 → 2단계에 살아있는 양옆 이웃 중 악인 수 자동 수신';
+      return '매 밤: 1단계 비밀 메모 선택 후 2단계에 살아있는 양옆 이웃 중 악한 사람 수 자동 확인';
     case 'fortune_teller':
-      return '매 밤: 1단계에 2명 선택 → 2단계에 악마(또는 레드 헤링) 포함 여부(예/아니오) 수신';
+      return '매 밤: 1단계에 직접 2명 선택 → 2단계에 악마(또는 가짜 반응 1명) 포함 여부 확인';
     case 'undertaker':
-      return '첫날 밤: 직감 메모 / 둘째 밤~: 오늘 낮 처형자가 있을 때 2단계에 실제 역할 자동 수신';
+      return '첫날 밤: 비밀 메모 선택 / 둘째 밤~: 오늘 낮 처형자가 있을 때 2단계에 진짜 직업 자동 확인';
     case 'monk':
-      return '첫날 밤: 직감 메모 / 둘째 밤~: 1단계에 본인 제외 보호 대상 1명 선택';
+      return '첫날 밤: 비밀 메모 선택 / 둘째 밤~: 1단계에 본인 제외 지켜줄 친구 1명 직접 선택';
     case 'ravenkeeper':
-      return '첫날 밤: 직감 메모 / 둘째 밤~: 1단계에 사망 시 확인할 1명 사전 지정 → 그날 밤 사망 시 2단계에 정체 수신';
+      return '첫날 밤: 비밀 메모 선택 / 둘째 밤~: 1단계에 사망 시 확인할 1명 사전 지정 → 그날 밤 죽으면 정체 확인';
     case 'butler':
-      return '매 밤(생존 시): 1단계에 내일 주인 1명 선택 (사망 후 제약 해제)';
+      return '매 밤(생존 시): 1단계에 내일 주인 1명 직접 선택 (사망하면 제한 해제)';
     case 'poisoner':
-      return '매 밤: 1단계에 중독시킬 1명 선택 → 그날 밤과 내일 낮 동안 능력 교란';
+      return '매 밤: 1단계에 중독시킬 1명 직접 선택 → 그날 밤과 내일 낮 동안 능력 고장 내기';
     case 'spy':
-      return '매 밤(사망 후 포함): 1단계 직감 메모 → 2단계에 "스파이 전용 마도서 열람" 버튼으로 전체 역할 열람';
+      return '매 밤(죽은 뒤에도): 1단계 비밀 메모 선택 후 2단계에 "스파이 전체 역할표" 버튼으로 전원 직업 열람';
     case 'imp':
-      return '첫날 밤: 직감 메모 후 2단계에 하수인·블러프 3개 확인 / 둘째 밤~: 1단계에 살해 대상 1명 선택';
+      return '첫날 밤: 메모 후 2단계에 하수인·거짓 신분 3개 확인 / 둘째 밤~: 1단계에 살해할 1명 직접 선택';
     case 'drunk':
-      return '위장 상태: 본인이 배정받은 가짜 마을주민의 밤 조작법대로 보이지만 실제로는 오정보 수신';
+      return '비밀 위장 상태: 화면에는 가짜 마을주민 조작법대로 보이지만 실제로는 거짓 단서를 받음';
     default:
-      return '밤에는 직감 메모(또는 넘기기) 후 평온한 밤 확인 — 고유 능력은 낮/상시/특수 조건에서 자동 발동';
+      return '밤에는 비밀 메모 선택(또는 바로 넘기기) 후 평온한 밤 확인 — 고유 능력은 낮/자동 조건에서 발동';
   }
 }
 

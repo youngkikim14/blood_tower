@@ -181,7 +181,7 @@ export function GrimoireTable({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
       {bluffs && bluffs.length > 0 && (
         <p className="muted-text">
-          악마 블러프: {bluffs.map((b) => ROLES[b].nameKo).join(', ')}
+          악마 거짓 신분 3직업: {bluffs.map((b) => ROLES[b].nameKo).join(', ')}
         </p>
       )}
       {entries.map((e, idx) => (
@@ -217,7 +217,7 @@ export function GrimoireTable({
               <div style={{ color: '#5ca47a' }}>수도승 보호</div>
             )}
             {e.isRedHerring && (
-              <div style={{ color: '#a9a296' }}>레드헤링</div>
+              <div style={{ color: '#a9a296' }}>가짜 반응 대상</div>
             )}
           </div>
         </div>

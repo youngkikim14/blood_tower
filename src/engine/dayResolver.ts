@@ -284,18 +284,18 @@ export function castSequentialVote(
   if (yesCount >= session.requiredVotes) {
     if (!state.onTheBlock) {
       nextOnTheBlock = { playerId: nominee.id, votes: yesCount };
-      statusNote = `${nominee.name} 님이 처형 후보(On the Block, ${yesCount}표)가 되었습니다.`;
+      statusNote = `${nominee.name} 님이 처형 예정 후보(${yesCount}표)가 되었습니다.`;
     } else if (yesCount > state.onTheBlock.votes) {
       nextOnTheBlock = { playerId: nominee.id, votes: yesCount };
-      statusNote = `${nominee.name} 님이 최다 득표(${yesCount}표)로 새로운 처형 후보가 되었습니다.`;
+      statusNote = `${nominee.name} 님이 최다 득표(${yesCount}표)로 새로운 처형 예정 후보가 되었습니다.`;
     } else if (yesCount === state.onTheBlock.votes) {
       nextOnTheBlock = null;
-      statusNote = `기존 처형 후보와 동률(${yesCount}표)이 되어 처형 후보가 해제되었습니다.`;
+      statusNote = `기존 후보와 동률(${yesCount}표)이 되어 처형 예정 후보가 취소되었습니다.`;
     } else {
-      statusNote = `기존 처형 후보(${state.onTheBlock.votes}표)를 넘지 못했습니다.`;
+      statusNote = `기존 처형 예정 후보(${state.onTheBlock.votes}표)를 넘지 못했습니다.`;
     }
   } else {
-    statusNote = `과반(${session.requiredVotes}표) 미달로 처형 후보가 되지 않았습니다.`;
+    statusNote = `과반(${session.requiredVotes}표) 미달로 처형 예정 후보가 되지 않았습니다.`;
   }
 
   const summary = `${nominee.name} 투표 종료 (찬성 ${yesCount}표): ${statusNote}`;
