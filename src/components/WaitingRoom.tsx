@@ -323,9 +323,12 @@ export function WaitingRoom({
                   }
                 >
                   <option value={180}>3분</option>
-                  <option value={240}>4분 (10인 권장)</option>
+                  <option value={240}>4분</option>
                   <option value={300}>5분</option>
                   <option value={420}>7분</option>
+                  <option value={600}>10분 (10인 권장)</option>
+                  <option value={900}>15분</option>
+                  <option value={1200}>20분</option>
                 </select>
               </div>
 

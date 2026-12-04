@@ -1,75 +1,172 @@
 import React from 'react';
+import { Trash2 } from 'lucide-react';
 import { CATEGORY_LABEL_KO, ROLE_LIST, ROLES } from '@data/troubleBrewing';
 import type { PublicRoomState, RoleId, SpyGrimoireEntry } from '@domain/types';
+import type { NoteStance, PlayerNotebook } from '@sync/identity';
 
 interface NotesTabProps {
   publicState: PublicRoomState;
-  notes: Record<string, { roleGuess: string; memo: string }>;
-  onChangeNote: (playerId: string, roleGuess: string, memo: string) => void;
+  notebook: PlayerNotebook;
+  onChangeFreeMemo: (text: string) => void;
+  onChangePlayerNote: (
+    playerId: string,
+    roleGuess: string,
+    stance: NoteStance,
+    memo: string,
+  ) => void;
+  onClearAll: () => void;
 }
+
+const STANCE_OPTIONS: { value: NoteStance; label: string; color?: string }[] = [
+  { value: '', label: '미정' },
+  { value: 'good', label: '선', color: '#84bdf2' },
+  { value: 'suspect', label: '의심', color: '#e0b768' },
+  { value: 'evil', label: '악', color: '#f07b82' },
+];
 
 export function NotesTab({
   publicState,
-  notes,
-  onChangeNote,
+  notebook,
+  onChangeFreeMemo,
+  onChangePlayerNote,
+  onClearAll,
 }: NotesTabProps): React.ReactElement {
   return (
-    <section className="surface-panel">
-      <h2 className="section-heading">개인 추리 메모장</h2>
-      <p className="muted-text">
-        내 기기에만 저장되며 다른 사람과 공유되지 않습니다.
-      </p>
-      <div className="responsive-grid">
-        {publicState.players.map((p, idx) => {
-          const cur = notes[p.id] ?? { roleGuess: '', memo: '' };
-          return (
-            <div
-              key={p.id}
-              style={{
-                borderBottom: '1px solid var(--border-subtle)',
-                paddingBottom: '10px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '6px',
-              }}
-            >
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <section className="surface-panel brass">
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <h2 className="section-heading">내 자유 메모장</h2>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => {
+              if (window.confirm('작성한 메모를 모두 지울까요?')) {
+                onClearAll();
+              }
+            }}
+          >
+            <Trash2 size={14} />
+            초기화
+          </button>
+        </div>
+        <p className="muted-text">
+          내 스마트폰에만 자동 저장되며 다른 플레이어에게 절대 보이지 않습니다.
+        </p>
+        <textarea
+          rows={5}
+          className="textarea-input"
+          value={notebook.freeMemo}
+          onChange={(e) => onChangeFreeMemo(e.target.value)}
+          placeholder="예) 1일차: 민수(세탁부) -> 영희/철수 중 점쟁이&#10;영희(공감인 1), 지수·수진 구석 밀담&#10;악마 후보: ..."
+        />
+      </section>
+
+      <section className="surface-panel">
+        <h2 className="section-heading">플레이어별 추리 기록</h2>
+        <p className="muted-text">
+          친구마다 선/의심/악 표시, 주장한 역할, 짧은 메모를 정리해 두세요.
+        </p>
+        <div className="responsive-grid">
+          {publicState.players.map((p, idx) => {
+            const cur = notebook.byPlayer[p.id] ?? {
+              roleGuess: '',
+              stance: '' as NoteStance,
+              memo: '',
+            };
+            return (
               <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '8px',
-                }}
+                key={p.id}
+                className="role-help-card"
+                style={{ gap: '8px' }}
               >
-                <strong className="body-text">
-                  {idx + 1}. {p.name} {!p.alive ? '(사망)' : ''}
-                </strong>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  <strong className="body-text">
+                    {idx + 1}. {p.name} {!p.alive ? '(사망)' : ''}
+                  </strong>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(4, auto)',
+                      gap: '4px',
+                    }}
+                  >
+                    {STANCE_OPTIONS.map((opt) => {
+                      const active = cur.stance === opt.value;
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() =>
+                            onChangePlayerNote(p.id, cur.roleGuess, opt.value, cur.memo)
+                          }
+                          style={{
+                            border: active
+                              ? `1px solid ${opt.color ?? '#c89b4b'}`
+                              : '1px solid var(--border-subtle)',
+                            background: active
+                              ? 'rgba(200, 155, 75, 0.16)'
+                              : 'var(--bg-surface)',
+                            color: active
+                              ? (opt.color ?? 'var(--text-primary)')
+                              : 'var(--text-secondary)',
+                            borderRadius: '6px',
+                            padding: '4px 7px',
+                            fontSize: '0.75rem',
+                            fontWeight: active ? 700 : 500,
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <select
                   className="select-input"
-                  style={{ width: '54%', padding: '6px 8px', fontSize: 'var(--text-sm)' }}
+                  style={{ padding: '7px 8px', fontSize: 'var(--text-sm)' }}
                   value={cur.roleGuess}
-                  onChange={(e) => onChangeNote(p.id, e.target.value, cur.memo)}
+                  onChange={(e) =>
+                    onChangePlayerNote(p.id, e.target.value, cur.stance, cur.memo)
+                  }
                 >
-                  <option value="">추정 역할 선택...</option>
+                  <option value="">추정 / 주장 역할 선택...</option>
                   {ROLE_LIST.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.nameKo} ({CATEGORY_LABEL_KO[r.category]})
                     </option>
                   ))}
                 </select>
+
+                <input
+                  className="text-input"
+                  style={{ padding: '8px 10px', fontSize: 'var(--text-sm)' }}
+                  value={cur.memo}
+                  onChange={(e) =>
+                    onChangePlayerNote(p.id, cur.roleGuess, cur.stance, e.target.value)
+                  }
+                  placeholder="대화 내용, 의심 근거, 능력 주장..."
+                />
               </div>
-              <input
-                className="text-input"
-                style={{ padding: '8px 10px', fontSize: 'var(--text-sm)' }}
-                value={cur.memo}
-                onChange={(e) => onChangeNote(p.id, cur.roleGuess, e.target.value)}
-                placeholder="대화 내용, 의심 근거 메모..."
-              />
-            </div>
-          );
-        })}
-      </div>
-    </section>
+            );
+          })}
+        </div>
+      </section>
+    </div>
   );
 }
 

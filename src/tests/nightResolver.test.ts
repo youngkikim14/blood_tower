@@ -258,4 +258,128 @@ describe('Trouble Brewing 밤 해결 엔진', () => {
     const privs = projectPrivateStates(next);
     expect(privs.p3!.spyGrimoire).not.toBeNull();
   });
+
+  it('주정뱅이 점쟁이는 무고한 2인 조회 시 매번 예로 반전되지 않고 현실적 오정보를 받는다', () => {
+    const players = [
+      buildPlayer(0, 'drunk', { perceivedRole: 'fortune_teller' }),
+      buildPlayer(1, 'imp'),
+      buildPlayer(2, 'chef'),
+      buildPlayer(3, 'empath'),
+      buildPlayer(4, 'monk'),
+      buildPlayer(5, 'poisoner'),
+      buildPlayer(6, 'slayer'),
+    ];
+    // 무고한 2명(p3, p4) 조회 + rng=0.5 (>= 0.35) -> 아니오 (매번 예로 들통나지 않음)
+    const innocentRead = resolveNightPhase(
+      baseNightState(1, players, { p1: ['p3', 'p4'] }),
+      () => 0.5,
+    );
+    expect(innocentRead.pendingNightResults.p1![0]!.headline).toContain('아니오');
+
+    // 실제 임프(p2) 조회 + rng=0.5 (>= 0.2) -> 아니오 (악마 은폐)
+    const demonRead = resolveNightPhase(
+      baseNightState(1, players, { p1: ['p2', 'p3'] }),
+      () => 0.5,
+    );
+    expect(demonRead.pendingNightResults.p1![0]!.headline).toContain('아니오');
+  });
+
+  it('진홍빛 여인이 없는 4인 상태에서 시장 튕기기가 유일한 악마를 우발적으로 죽이지 않는다', () => {
+    const players = [
+      buildPlayer(0, 'mayor'),
+      buildPlayer(1, 'imp'),
+      buildPlayer(2, 'empath'),
+      buildPlayer(3, 'chef'),
+    ];
+    const next = resolveNightPhase(
+      baseNightState(2, players, { p2: ['p1'] }),
+      () => 0.05,
+    );
+    expect(next.players.find((p) => p.id === 'p1')!.alive).toBe(true);
+    expect(next.players.find((p) => p.id === 'p2')!.alive).toBe(true);
+    expect(next.killedLastNightIds).toEqual(['p3']);
+  });
+
+  it('수도승이 임프를 보호한 밤에 임프가 자결(스타패스)하면 살해와 승계가 모두 무산된다', () => {
+    const players = [
+      buildPlayer(0, 'monk'),
+      buildPlayer(1, 'imp'),
+      buildPlayer(2, 'poisoner'),
+      buildPlayer(3, 'empath'),
+      buildPlayer(4, 'chef'),
+    ];
+    const next = resolveNightPhase(
+      baseNightState(2, players, { p1: ['p2'], p2: ['p2'] }),
+      () => 0.5,
+    );
+    expect(next.killedLastNightIds).toEqual([]);
+    expect(next.players.find((p) => p.id === 'p2')!.alive).toBe(true);
+    expect(next.players.find((p) => p.id === 'p3')!.trueRole).toBe('poisoner');
+  });
+
+  it('독살범이 사망한 스파이를 중독시키면 마도서가 차단되고, 밤에 사망한 집사는 주인 제약이 해제된다', () => {
+    const players = [
+      buildPlayer(0, 'poisoner'),
+      buildPlayer(1, 'spy', { alive: false }),
+      buildPlayer(2, 'butler'),
+      buildPlayer(3, 'imp'),
+      buildPlayer(4, 'empath'),
+      buildPlayer(5, 'chef'),
+      buildPlayer(6, 'monk'),
+    ];
+    const next = resolveNightPhase(
+      baseNightState(2, players, {
+        p1: ['p2'], // 독살범이 죽은 스파이(p2) 중독
+        p3: ['p5'], // 집사(p3)가 주인 p5 지정
+        p4: ['p3'], // 임프(p4)가 집사(p3) 살해
+      }),
+      () => 0.9,
+    );
+    const privs = projectPrivateStates(next);
+    expect(privs.p2!.spyGrimoire).toBeNull();
+    expect(next.players.find((p) => p.id === 'p3')!.alive).toBe(false);
+    expect(next.players.find((p) => p.id === 'p3')!.butlerMasterId).toBeNull();
+  });
+
+  it('22종 모든 역할이 첫날 밤과 둘째 밤 프롬프트에서 정확한 대상 규칙을 가진다', () => {
+    const allRoleIds = Object.keys(ROLES) as RoleId[];
+    const players = allRoleIds.map((role, idx) =>
+      buildPlayer(idx, role, role === 'drunk' ? { perceivedRole: 'washerwoman' } : {}),
+    );
+
+    const night1Privs = projectPrivateStates(baseNightState(1, players));
+    const night2Privs = projectPrivateStates(baseNightState(2, players));
+
+    for (const p of players) {
+      const p1 = night1Privs[p.id]!.nightPrompt!;
+      const p2 = night2Privs[p.id]!.nightPrompt!;
+      expect(p1).not.toBeNull();
+      expect(p2).not.toBeNull();
+
+      if (p.perceivedRole === 'fortune_teller') {
+        expect(p1.mode).toBe('pick_two_any');
+        expect(p2.mode).toBe('pick_two_any');
+        expect(p1.eligibleTargetIds).toContain(p.id);
+      } else if (p.perceivedRole === 'monk') {
+        expect(p1.mode).toBe('none');
+        expect(p2.mode).toBe('pick_one_other');
+        expect(p2.eligibleTargetIds).not.toContain(p.id);
+      } else if (p.perceivedRole === 'imp') {
+        expect(p1.mode).toBe('none');
+        expect(p2.mode).toBe('pick_one_any');
+        expect(p2.eligibleTargetIds).toContain(p.id);
+      } else if (p.perceivedRole === 'ravenkeeper') {
+        expect(p1.mode).toBe('none');
+        expect(p2.mode).toBe('preselect_ravenkeeper');
+        expect(p2.eligibleTargetIds).not.toContain(p.id);
+      } else if (p.perceivedRole === 'butler') {
+        expect(p1.mode).toBe('pick_one_other');
+        expect(p2.mode).toBe('pick_one_other');
+        expect(p1.eligibleTargetIds).not.toContain(p.id);
+      } else if (p.perceivedRole === 'poisoner') {
+        expect(p1.mode).toBe('pick_one_any');
+        expect(p2.mode).toBe('pick_one_any');
+      }
+    }
+  });
 });

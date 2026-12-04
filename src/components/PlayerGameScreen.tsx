@@ -17,7 +17,12 @@ import {
 import { CATEGORY_LABEL_KO, ROLES } from '@data/troubleBrewing';
 import type { PrivatePlayerState, PublicRoomState } from '@domain/types';
 import { playClocktowerChime } from '@sync/chime';
-import { loadPlayerNotes, savePlayerNotes } from '@sync/identity';
+import {
+  loadPlayerNotebook,
+  savePlayerNotebook,
+  type NoteStance,
+  type PlayerNotebook,
+} from '@sync/identity';
 import type { ClocktowerRoomHook } from '@sync/useClocktowerRoom';
 import { GrimoireTable, NotesTab } from '@components/CodexAndNotes';
 import { HelpGuide } from '@components/HelpGuide';
@@ -57,10 +62,11 @@ export function PlayerGameScreen({
   const [showSlayerModal, setShowSlayerModal] = useState<boolean>(false);
   const [slayerTarget, setSlayerTarget] = useState<string>('');
   const [showSpyModal, setShowSpyModal] = useState<boolean>(false);
+  const [submittingNight, setSubmittingNight] = useState<boolean>(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
-  const [notes, setNotes] = useState<
-    Record<string, { roleGuess: string; memo: string }>
-  >(() => loadPlayerNotes(publicState.roomCode, myId));
+  const [notebook, setNotebook] = useState<PlayerNotebook>(() =>
+    loadPlayerNotebook(publicState.roomCode, myId),
+  );
 
   const prevPhaseRef = useRef<string>(publicState.phase);
   const prevVoterRef = useRef<string | null>(null);
@@ -75,6 +81,7 @@ export function PlayerGameScreen({
       ) {
         setRevealed(false);
         setSelectedTargets([]);
+        setSubmittingNight(false);
         setTab('role');
       }
       if (
@@ -139,10 +146,33 @@ export function PlayerGameScreen({
     return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
   }, [publicState.dayTimerEndsAt, publicState.phase, nowMs]);
 
-  const handleNoteChange = (playerId: string, roleGuess: string, memo: string) => {
-    const next = { ...notes, [playerId]: { roleGuess, memo } };
-    setNotes(next);
-    savePlayerNotes(publicState.roomCode, myId, next);
+  const handleFreeMemoChange = (text: string) => {
+    const next: PlayerNotebook = { ...notebook, freeMemo: text };
+    setNotebook(next);
+    savePlayerNotebook(publicState.roomCode, myId, next);
+  };
+
+  const handlePlayerNoteChange = (
+    playerId: string,
+    roleGuess: string,
+    stance: NoteStance,
+    memo: string,
+  ) => {
+    const next: PlayerNotebook = {
+      ...notebook,
+      byPlayer: {
+        ...notebook.byPlayer,
+        [playerId]: { roleGuess, stance, memo },
+      },
+    };
+    setNotebook(next);
+    savePlayerNotebook(publicState.roomCode, myId, next);
+  };
+
+  const handleClearNotebook = () => {
+    const empty: PlayerNotebook = { freeMemo: '', byPlayer: {} };
+    setNotebook(empty);
+    savePlayerNotebook(publicState.roomCode, myId, empty);
   };
 
   const roleDef = ROLES[privateState.perceivedRole];
@@ -188,22 +218,31 @@ export function PlayerGameScreen({
 
   const handleSubmitNight = async (noteOnlySkip = false) => {
     const prompt = privateState.nightPrompt;
-    if (!prompt) return;
+    if (!prompt || prompt.submitted || submittingNight) return;
+    setSubmittingNight(true);
 
-    if (prompt.mode === 'none' && selectedTargets.length === 1 && !noteOnlySkip) {
-      const targetId = selectedTargets[0]!;
-      const prev = notes[targetId] ?? { roleGuess: '', memo: '' };
-      const tag = `${publicState.dayNumber}밤 주목`;
-      const nextMemo = prev.memo ? `${prev.memo} / ${tag}` : tag;
-      handleNoteChange(targetId, prev.roleGuess, nextMemo);
+    try {
+      if (prompt.mode === 'none' && selectedTargets.length === 1 && !noteOnlySkip) {
+        const targetId = selectedTargets[0]!;
+        const prev = notebook.byPlayer[targetId] ?? {
+          roleGuess: '',
+          stance: '' as NoteStance,
+          memo: '',
+        };
+        const tag = `${publicState.dayNumber}밤 주목`;
+        const nextMemo = prev.memo ? `${prev.memo} / ${tag}` : tag;
+        handlePlayerNoteChange(targetId, prev.roleGuess, prev.stance, nextMemo);
+      }
+
+      await room.sendAction({
+        type: 'submit_night_action',
+        playerId: myId,
+        targetIds: noteOnlySkip ? [] : selectedTargets,
+        noteOnly: prompt.mode === 'none',
+      });
+    } finally {
+      setSubmittingNight(false);
     }
-
-    await room.sendAction({
-      type: 'submit_night_action',
-      playerId: myId,
-      targetIds: noteOnlySkip ? [] : selectedTargets,
-      noteOnly: prompt.mode === 'none',
-    });
   };
 
   const requiredNightCount = useMemo(() => {
@@ -350,7 +389,16 @@ export function PlayerGameScreen({
                 >
                   <Eye size={24} color="#c89b4b" />
                   <strong className="body-text">
-                    주변 시선 보호를 위해 역할이 가려져 있습니다
+                    {publicState.phase === 'night_action' &&
+                    privateState.alive &&
+                    privateState.nightPrompt &&
+                    !privateState.nightPrompt.submitted
+                      ? `${publicState.dayNumber}일차 밤 행동을 제출할 차례입니다!`
+                      : publicState.phase === 'night_result' &&
+                          privateState.alive &&
+                          !privateState.nightConfirmed
+                        ? `${publicState.dayNumber}일차 밤 결과가 도착했습니다!`
+                        : '주변 시선 보호를 위해 역할이 가려져 있습니다'}
                   </strong>
                   <span className="muted-text">
                     이 영역을 탭하여 내 역할과 밤 행동을 확인하세요
@@ -478,14 +526,16 @@ export function PlayerGameScreen({
                             <button
                               type="button"
                               className="btn-primary"
-                              disabled={!canSubmitNight}
+                              disabled={!canSubmitNight || submittingNight}
                               onClick={() => void handleSubmitNight(false)}
                             >
-                              {privateState.nightPrompt.mode === 'none'
-                                ? selectedTargets.length === 1
-                                  ? '주목 대상 메모 후 밤 제출'
-                                  : '특이사항 없이 밤 넘기기'
-                                : '밤 행동 제출하기'}
+                              {submittingNight
+                                ? '전송 중...'
+                                : privateState.nightPrompt.mode === 'none'
+                                  ? selectedTargets.length === 1
+                                    ? '주목 대상 메모 후 밤 제출'
+                                    : '특이사항 없이 밤 넘기기'
+                                  : '밤 행동 제출하기'}
                             </button>
                           </div>
                         </>
@@ -920,8 +970,10 @@ export function PlayerGameScreen({
         {tab === 'notes' && (
           <NotesTab
             publicState={publicState}
-            notes={notes}
-            onChangeNote={handleNoteChange}
+            notebook={notebook}
+            onChangeFreeMemo={handleFreeMemoChange}
+            onChangePlayerNote={handlePlayerNoteChange}
+            onClearAll={handleClearNotebook}
           />
         )}
 

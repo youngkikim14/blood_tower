@@ -22,7 +22,7 @@ import { setupGamePlayers } from '@engine/setup';
 export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
   presetId: 'active_balanced',
   customRoles: [],
-  discussionSeconds: 240,
+  discussionSeconds: 600,
   allowSelfNomination: true,
 };
 

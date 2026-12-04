@@ -247,8 +247,18 @@ export function resolveNightPhase(
           } else if (target.trueRole === 'mayor' && isPlayerHealthy(target)) {
             // 시장 밤 공격 튕기기 (80% 확률)
             if (rng() < 0.8) {
+              const hasHealthySw = players.some(
+                (p) =>
+                  p.alive &&
+                  p.trueRole === 'scarlet_woman' &&
+                  isPlayerHealthy(p),
+              );
+              const allowDemonBounce = aliveBeforeKill >= 5 && hasHealthySw;
               const bounceCandidates = players.filter(
-                (p) => p.alive && p.id !== target.id,
+                (p) =>
+                  p.alive &&
+                  p.id !== target.id &&
+                  (allowDemonBounce || ROLES[p.trueRole].category !== 'demon'),
               );
               if (bounceCandidates.length > 0) {
                 const redirected = pickOne(bounceCandidates, rng);
@@ -281,6 +291,13 @@ export function resolveNightPhase(
 
   // 독살범이 밤중에 사망했으면 이후 밤 순서를 위해 즉시 독 해제
   clearPoisonIfPoisonerDead(players);
+
+  // 밤중에 집사가 사망했으면 주인 제약 즉시 해제
+  for (const p of players) {
+    if (p.trueRole === 'butler' && !p.alive) {
+      p.butlerMasterId = null;
+    }
+  }
 
   // 새 임프 승계 알림 (스타패스 또는 진홍빛 여인)
   if (promotedNewImpId) {
@@ -527,7 +544,16 @@ export function resolveNightPhase(
       const actualHit = chosen.some(
         (t) => t.isRedHerring || registersAsDemon(t, rng),
       );
-      const shownHit = healthy ? actualHit : !actualHit;
+      let shownHit: boolean;
+      if (healthy) {
+        shownHit = actualHit;
+      } else if (observer.trueRole === 'drunk') {
+        // 주정뱅이 점쟁이: 매번 반전하면 금방 들통나므로 현실적인 오정보 비율 적용
+        shownHit = actualHit ? rng() < 0.2 : rng() < 0.35;
+      } else {
+        // 독살범 1회 중독: 해당 밤 점술 결과를 반전시켜 방해
+        shownHit = !actualHit;
+      }
       const targetNames =
         chosen.length > 0 ? chosen.map((c) => c.name).join(' · ') : '지정 안 됨';
       results[observer.id]!.push({

@@ -82,30 +82,76 @@ export function loadHostGrimoire(roomCode: string): GrimoireState | null {
   }
 }
 
-export function savePlayerNotes(
+export type NoteStance = '' | 'good' | 'suspect' | 'evil';
+
+export interface PlayerNoteEntry {
+  roleGuess: string;
+  stance: NoteStance;
+  memo: string;
+}
+
+export interface PlayerNotebook {
+  freeMemo: string;
+  byPlayer: Record<string, PlayerNoteEntry>;
+}
+
+export function savePlayerNotebook(
   roomCode: string,
   playerId: string,
-  notes: Record<string, { roleGuess: string; memo: string }>,
+  notebook: PlayerNotebook,
 ): void {
   try {
     localStorage.setItem(
       `${NOTES_PREFIX}${roomCode}:${playerId}`,
-      JSON.stringify(notes),
+      JSON.stringify(notebook),
     );
   } catch {
     // ignore
   }
 }
 
-export function loadPlayerNotes(
+export function loadPlayerNotebook(
   roomCode: string,
   playerId: string,
-): Record<string, { roleGuess: string; memo: string }> {
+): PlayerNotebook {
   try {
     const raw = localStorage.getItem(`${NOTES_PREFIX}${roomCode}:${playerId}`);
-    if (!raw) return {};
-    return JSON.parse(raw) as Record<string, { roleGuess: string; memo: string }>;
+    if (!raw) return { freeMemo: '', byPlayer: {} };
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') {
+      return { freeMemo: '', byPlayer: {} };
+    }
+    const obj = parsed as Record<string, unknown>;
+    if (
+      typeof obj.freeMemo === 'string' &&
+      obj.byPlayer &&
+      typeof obj.byPlayer === 'object'
+    ) {
+      return {
+        freeMemo: obj.freeMemo,
+        byPlayer: obj.byPlayer as Record<string, PlayerNoteEntry>,
+      };
+    }
+    // 구버전(Record<playerId, {roleGuess, memo}>) 호환 마이그레이션
+    const migrated: Record<string, PlayerNoteEntry> = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (v && typeof v === 'object') {
+        const entry = v as { roleGuess?: unknown; stance?: unknown; memo?: unknown };
+        const stance: NoteStance =
+          entry.stance === 'good' ||
+          entry.stance === 'suspect' ||
+          entry.stance === 'evil'
+            ? entry.stance
+            : '';
+        migrated[k] = {
+          roleGuess: typeof entry.roleGuess === 'string' ? entry.roleGuess : '',
+          stance,
+          memo: typeof entry.memo === 'string' ? entry.memo : '',
+        };
+      }
+    }
+    return { freeMemo: '', byPlayer: migrated };
   } catch {
-    return {};
+    return { freeMemo: '', byPlayer: {} };
   }
 }
