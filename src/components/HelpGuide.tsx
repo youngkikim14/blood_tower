@@ -237,11 +237,14 @@ export function HelpGuide({
                 </p>
               </div>
               <div className="role-help-card">
-                <strong className="body-text">점쟁이의 &quot;가짜 반응 대상 1명&quot; 함정</strong>
+                <strong className="body-text">점쟁이의 &quot;2명 묶음 점술 &amp; 고정 함정 1명&quot;</strong>
                 <p className="muted-text">
-                  점쟁이가 매 밤 2명을 찍을 때, 악마가 아니어도 무조건 &quot;예&quot;로 뜨는
-                  착한 사람 1명이 게임 시작 시 몰래 정해집니다. 그래서 &quot;아니오&quot;는
-                  확실한 무죄 증거이고, &quot;예&quot;가 나오면 1명을 바꿔 다시 점쳐봐야 합니다.
+                  매일 밤 2명을 고르면 둘 각각이 아니라 <strong>2명을 통틀어 답 1개(예/아니오)</strong>만
+                  받습니다. <strong>하수인은 반응하지 않고 오직 악마(임프)만 &quot;예&quot;</strong>가
+                  뜨지만, 게임 시작 때 점쟁이 외 선한 사람 중 <strong>딱 1명이 게임 끝까지 고정 함정</strong>으로
+                  정해져 그 사람이 섞여도 &quot;예&quot;가 뜹니다. 따라서 &quot;아니오&quot;는 둘 다
+                  악마가 아니라는 확정 증거이며, &quot;철수+영희&quot;에서 &quot;예&quot;가 나왔다면 다음
+                  밤 &quot;철수+민수&quot;로 1명만 바꿔 다시 점쳐 가려내세요.
                 </p>
               </div>
               <div className="role-help-card">

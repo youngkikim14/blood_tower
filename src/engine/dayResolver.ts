@@ -107,7 +107,7 @@ export function startNomination(
       const logs = [
         ...state.logs,
         {
-          id: `day-${state.dayNumber}-virgin-${Date.now()}`,
+          id: `day-${state.dayNumber}-virgin-${state.logs.length}-${Date.now()}`,
           day: state.dayNumber,
           phase: 'day' as const,
           publicMessage: msg,
@@ -322,7 +322,7 @@ export function castSequentialVote(
     logs: [
       ...state.logs,
       {
-        id: `day-${state.dayNumber}-vote-${Date.now()}`,
+        id: `day-${state.dayNumber}-vote-${state.logs.length}-${Date.now()}`,
         day: state.dayNumber,
         phase: 'day',
         publicMessage: summary,
@@ -372,7 +372,7 @@ export function resolveSlayerAction(
       logs: [
         ...state.logs,
         {
-          id: `day-${state.dayNumber}-slayer-miss-${Date.now()}`,
+          id: `day-${state.dayNumber}-slayer-miss-${state.logs.length}-${Date.now()}`,
           day: state.dayNumber,
           phase: 'day',
           publicMessage: msg,
@@ -402,7 +402,7 @@ export function resolveSlayerAction(
   const logs = [
     ...state.logs,
     {
-      id: `day-${state.dayNumber}-slayer-hit-${Date.now()}`,
+      id: `day-${state.dayNumber}-slayer-hit-${state.logs.length}-${Date.now()}`,
       day: state.dayNumber,
       phase: 'day' as const,
       publicMessage: msg,
@@ -452,7 +452,7 @@ export function resolveEndOfDay(state: GrimoireState): GrimoireState {
       executedTodayPlayerId = null;
       headlineMsg = `${victim.name} 님이 처형 확정되었습니다 (이미 사망 상태).`;
       logs.push({
-        id: `day-${state.dayNumber}-exec-dead-${Date.now()}`,
+        id: `day-${state.dayNumber}-exec-dead-${logs.length}-${Date.now()}`,
         day: state.dayNumber,
         phase: 'day',
         publicMessage: headlineMsg,
@@ -482,7 +482,7 @@ export function resolveEndOfDay(state: GrimoireState): GrimoireState {
           logs: [
             ...logs,
             {
-              id: `day-${state.dayNumber}-saint-${Date.now()}`,
+              id: `day-${state.dayNumber}-saint-${logs.length}-${Date.now()}`,
               day: state.dayNumber,
               phase: 'gameover',
               publicMessage: `${headlineMsg} ${winReason}`,
@@ -502,7 +502,7 @@ export function resolveEndOfDay(state: GrimoireState): GrimoireState {
       }
 
       logs.push({
-        id: `day-${state.dayNumber}-exec-${Date.now()}`,
+        id: `day-${state.dayNumber}-exec-${logs.length}-${Date.now()}`,
         day: state.dayNumber,
         phase: 'day',
         publicMessage: headlineMsg,
@@ -528,7 +528,7 @@ export function resolveEndOfDay(state: GrimoireState): GrimoireState {
   } else {
     headlineMsg = '오늘 처형된 플레이어 없이 해가 저물었습니다.';
     logs.push({
-      id: `day-${state.dayNumber}-noexec-${Date.now()}`,
+      id: `day-${state.dayNumber}-noexec-${logs.length}-${Date.now()}`,
       day: state.dayNumber,
       phase: 'day',
       publicMessage: headlineMsg,
@@ -554,7 +554,7 @@ export function resolveEndOfDay(state: GrimoireState): GrimoireState {
         logs: [
           ...logs,
           {
-            id: `day-${state.dayNumber}-mayor-${Date.now()}`,
+            id: `day-${state.dayNumber}-mayor-${logs.length}-${Date.now()}`,
             day: state.dayNumber,
             phase: 'gameover',
             publicMessage: winReason,

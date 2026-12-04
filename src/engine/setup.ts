@@ -150,7 +150,10 @@ function buildRolePoolByDistribution(
       ].slice(0, outsiderCount)
     : shuffleWithRng(allOutsiders, rng).slice(0, outsiderCount);
 
-  const allTownsfolk = getRolesByCategory('townsfolk').map((r) => r.id);
+  const allTownsfolk = getRolesByCategory('townsfolk')
+    .map((r) => r.id)
+    // 5~6인 남작 판처럼 마을주민이 단 1명뿐이고 스파이도 없으면 세탁부가 0명 대상이 되므로 자동 배정에서 제외
+    .filter((id) => !(townsfolkCount === 1 && !chosenMinions.includes('spy') && id === 'washerwoman'));
   const chosenTownsfolk = preferActive
     ? [
         ...shuffleWithRng(

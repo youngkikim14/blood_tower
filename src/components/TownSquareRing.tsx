@@ -89,7 +89,7 @@ export function TownSquareRing({
 
       {players.map((p, idx) => {
         const angle = (idx / Math.max(1, n)) * Math.PI * 2 - Math.PI / 2;
-        const radiusPct = n >= 11 ? 39 : 37;
+        const radiusPct = n >= 13 ? 41 : n >= 11 ? 39 : 37;
         const leftPct = 50 + radiusPct * Math.cos(angle);
         const topPct = 50 + radiusPct * Math.sin(angle);
 
@@ -102,7 +102,7 @@ export function TownSquareRing({
           <button
             key={p.id}
             type="button"
-            className="seat-node"
+            className={`seat-node ${n >= 12 ? 'compact' : ''}`}
             style={{ left: `${leftPct}%`, top: `${topPct}%` }}
             onClick={() => onSelectPlayer?.(p.id)}
           >

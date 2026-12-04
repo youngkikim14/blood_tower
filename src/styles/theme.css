@@ -507,6 +507,15 @@ button {
   padding: 2px;
 }
 
+.seat-node.compact {
+  width: clamp(44px, 12.5vw, 64px);
+  padding: 1px;
+}
+
+.seat-node.compact .seat-name {
+  font-size: 0.68rem;
+}
+
 .seat-disc {
   width: clamp(32px, 9.5vw, 44px);
   height: clamp(32px, 9.5vw, 44px);

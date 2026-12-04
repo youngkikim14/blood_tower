@@ -10,7 +10,13 @@ interface LobbyScreenProps {
 export function LobbyScreen({ room }: LobbyScreenProps): React.ReactElement {
   const urlParams =
     typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-  const urlRoom = urlParams?.get('room')?.toUpperCase() ?? '';
+  const urlRoom =
+    urlParams
+      ?.get('room')
+      ?.trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 4) ?? '';
 
   const [tab, setTab] = useState<'create' | 'join'>(urlRoom ? 'join' : 'create');
   const [roomCode, setRoomCode] = useState<string>(urlRoom);
@@ -102,7 +108,14 @@ export function LobbyScreen({ room }: LobbyScreenProps): React.ReactElement {
                     id="room-code"
                     className="text-input tabular"
                     value={roomCode}
-                    onChange={(e) => setRoomCode(e.target.value.toUpperCase().slice(0, 4))}
+                    onChange={(e) =>
+                      setRoomCode(
+                        e.target.value
+                          .toUpperCase()
+                          .replace(/[^A-Z0-9]/g, '')
+                          .slice(0, 4),
+                      )
+                    }
                     placeholder="예: K7M2"
                     maxLength={4}
                     autoComplete="off"

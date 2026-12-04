@@ -86,11 +86,28 @@ export function WaitingRoom({
 
   const handleCopyInvite = async () => {
     try {
-      await navigator.clipboard.writeText(inviteUrl);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(inviteUrl);
+      } else {
+        throw new Error('clipboard unavailable');
+      }
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // ignore clipboard errors
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = inviteUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      } catch {
+        // ignore clipboard fallback errors
+      }
     }
   };
 
@@ -112,13 +129,16 @@ export function WaitingRoom({
     () => validateCustomDeck(playerCount, draftCustom),
     [playerCount, draftCustom],
   );
+  const savedCustomValidation = useMemo(
+    () => validateCustomDeck(playerCount, publicState.settings.customRoles),
+    [playerCount, publicState.settings.customRoles],
+  );
 
   const canStart =
     isHost &&
     playerCount >= 5 &&
     playerCount <= 15 &&
-    (publicState.settings.presetId !== 'custom' ||
-      validateCustomDeck(playerCount, publicState.settings.customRoles).valid);
+    (publicState.settings.presetId !== 'custom' || savedCustomValidation.valid);
 
   const toggleCustomRole = (roleId: RoleId) => {
     setDraftCustom((prev) =>
@@ -357,6 +377,14 @@ export function WaitingRoom({
                 </select>
               </div>
 
+              {publicState.settings.presetId === 'custom' &&
+                playerCount >= 5 &&
+                !savedCustomValidation.valid && (
+                  <div className="error-banner" role="alert">
+                    <span>{savedCustomValidation.reason}</span>
+                  </div>
+                )}
+
               <button
                 type="button"
                 className="btn-primary"
@@ -371,7 +399,10 @@ export function WaitingRoom({
                 <Play size={18} />
                 {playerCount < 5
                   ? `최소 5명 필요 (현재 ${playerCount}명)`
-                  : '역할 배정 및 게임 시작'}
+                  : publicState.settings.presetId === 'custom' &&
+                      !savedCustomValidation.valid
+                    ? '커스텀 역할 구성을 먼저 맞춰주세요'
+                    : '역할 배정 및 게임 시작'}
               </button>
             </>
           ) : (

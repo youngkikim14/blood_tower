@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { CATEGORY_LABEL_KO, ROLE_LIST, ROLES } from '@data/troubleBrewing';
 import type { PublicRoomState, RoleId, SpyGrimoireEntry } from '@domain/types';
@@ -31,6 +31,8 @@ export function NotesTab({
   onChangePlayerNote,
   onClearAll,
 }: NotesTabProps): React.ReactElement {
+  const [confirmClear, setConfirmClear] = useState(false);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <section className="surface-panel brass">
@@ -40,21 +42,41 @@ export function NotesTab({
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: '8px',
+            flexWrap: 'wrap',
           }}
         >
           <h2 className="section-heading">내 자유 메모장</h2>
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => {
-              if (window.confirm('작성한 메모를 모두 지울까요?')) {
-                onClearAll();
-              }
-            }}
-          >
-            <Trash2 size={14} />
-            초기화
-          </button>
+          {!confirmClear ? (
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => setConfirmClear(true)}
+            >
+              <Trash2 size={14} />
+              초기화
+            </button>
+          ) : (
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <button
+                type="button"
+                className="btn-ghost"
+                style={{ color: '#ffb4b9', borderColor: 'rgba(201, 59, 68, 0.5)' }}
+                onClick={() => {
+                  onClearAll();
+                  setConfirmClear(false);
+                }}
+              >
+                정말 모두 지우기
+              </button>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => setConfirmClear(false)}
+              >
+                취소
+              </button>
+            </div>
+          )}
         </div>
         <p className="muted-text">
           내 스마트폰에만 자동 저장되며 다른 플레이어에게 절대 보이지 않습니다.
@@ -217,7 +239,7 @@ export function GrimoireTable({
               <div style={{ color: '#5ca47a' }}>수도승 보호</div>
             )}
             {e.isRedHerring && (
-              <div style={{ color: '#a9a296' }}>가짜 반응 대상</div>
+              <div style={{ color: '#a9a296' }}>점쟁이 가짜 신호(함정 1명)</div>
             )}
           </div>
         </div>

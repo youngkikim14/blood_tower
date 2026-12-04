@@ -162,10 +162,17 @@ export function PlayerGameScreen({
     return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
   }, [publicState.dayTimerEndsAt, publicState.phase, nowMs]);
 
+  // 방 코드 또는 플레이어 변경 시 해당 방 전용 메모장 재동기화
+  useEffect(() => {
+    setNotebook(loadPlayerNotebook(publicState.roomCode, myId));
+  }, [publicState.roomCode, myId]);
+
   const handleFreeMemoChange = (text: string) => {
-    const next: PlayerNotebook = { ...notebook, freeMemo: text };
-    setNotebook(next);
-    savePlayerNotebook(publicState.roomCode, myId, next);
+    setNotebook((prev) => {
+      const next: PlayerNotebook = { ...prev, freeMemo: text };
+      savePlayerNotebook(publicState.roomCode, myId, next);
+      return next;
+    });
   };
 
   const handlePlayerNoteChange = (
@@ -174,15 +181,17 @@ export function PlayerGameScreen({
     stance: NoteStance,
     memo: string,
   ) => {
-    const next: PlayerNotebook = {
-      ...notebook,
-      byPlayer: {
-        ...notebook.byPlayer,
-        [playerId]: { roleGuess, stance, memo },
-      },
-    };
-    setNotebook(next);
-    savePlayerNotebook(publicState.roomCode, myId, next);
+    setNotebook((prev) => {
+      const next: PlayerNotebook = {
+        ...prev,
+        byPlayer: {
+          ...prev.byPlayer,
+          [playerId]: { roleGuess, stance, memo },
+        },
+      };
+      savePlayerNotebook(publicState.roomCode, myId, next);
+      return next;
+    });
   };
 
   const handleClearNotebook = () => {
@@ -193,6 +202,9 @@ export function PlayerGameScreen({
 
   const roleDef = ROLES[privateState.perceivedRole];
   const livingPlayers = publicState.players.filter((p) => p.alive);
+  const livingSubmittedCount = publicState.nightSubmittedIds.filter((id) =>
+    livingPlayers.some((p) => p.id === id),
+  ).length;
   const livingConfirmedCount = publicState.nightConfirmedIds.filter((id) =>
     livingPlayers.some((p) => p.id === id),
   ).length;
@@ -252,14 +264,25 @@ export function PlayerGameScreen({
     try {
       if (prompt.mode === 'none' && selectedTargets.length === 1 && !noteOnlySkip) {
         const targetId = selectedTargets[0]!;
-        const prev = notebook.byPlayer[targetId] ?? {
-          roleGuess: '',
-          stance: '' as NoteStance,
-          memo: '',
-        };
         const tag = `${publicState.dayNumber}밤 주목`;
-        const nextMemo = prev.memo ? `${prev.memo} / ${tag}` : tag;
-        handlePlayerNoteChange(targetId, prev.roleGuess, prev.stance, nextMemo);
+        setNotebook((prevBook) => {
+          const prevEntry = prevBook.byPlayer[targetId] ?? {
+            roleGuess: '',
+            stance: '' as NoteStance,
+            memo: '',
+          };
+          if (prevEntry.memo.includes(tag)) return prevBook;
+          const nextMemo = prevEntry.memo ? `${prevEntry.memo} / ${tag}` : tag;
+          const nextBook: PlayerNotebook = {
+            ...prevBook,
+            byPlayer: {
+              ...prevBook.byPlayer,
+              [targetId]: { ...prevEntry, memo: nextMemo },
+            },
+          };
+          savePlayerNotebook(publicState.roomCode, myId, nextBook);
+          return nextBook;
+        });
       }
 
       await room.sendAction({
@@ -377,14 +400,19 @@ export function PlayerGameScreen({
                 대기실로 돌아가 새 판 시작
               </button>
             ) : (
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => void room.leaveRoom()}
-              >
-                <LogOut size={16} />
-                방 나가기
-              </button>
+              <>
+                <p className="muted-text">
+                  방장이 새 판을 열면 자동으로 대기실로 이동합니다.
+                </p>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => void room.leaveRoom()}
+                >
+                  <LogOut size={16} />
+                  방 나가기
+                </button>
+              </>
             )}
           </section>
         )}
@@ -515,8 +543,7 @@ export function PlayerGameScreen({
                             {privateState.alive
                               ? '다른 생존자들을 기다리는 중'
                               : '생존자들의 밤 행동이 끝나기를 기다리는 중'}{' '}
-                            ({publicState.nightSubmittedIds.length}/
-                            {livingPlayers.length}명 완료)
+                            ({livingSubmittedCount}/{livingPlayers.length}명 완료)
                           </span>
                         </div>
                       ) : (

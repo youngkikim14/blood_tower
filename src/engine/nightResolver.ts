@@ -167,7 +167,7 @@ export function resolveNightPhase(
     if (target) {
       target.poisoned = true;
       storytellerLogs.push({
-        id: `n${state.dayNumber}-poison-${Date.now()}`,
+        id: `n${state.dayNumber}-poison-${storytellerLogs.length}-${Date.now()}`,
         day: state.dayNumber,
         phase: 'night',
         publicMessage: `${state.dayNumber}일차 밤이 지나갔습니다.`,
@@ -354,46 +354,54 @@ export function resolveNightPhase(
             p.id !== observer.id && ROLES[p.trueRole].category === 'townsfolk',
         );
       }
-      let pair = null;
-      if (healthy && candidates.length > 0) {
-        const actual = pickOne(candidates, rng);
-        const others = players.filter(
-          (p) => p.id !== observer.id && p.id !== actual.id,
-        );
-        if (others.length > 0) {
-          const decoy = pickOne(others, rng);
-          const spyTownsfolkPool = getRolesByCategory('townsfolk')
-            .map((r) => r.id)
-            .filter((id) => id !== observer.perceivedRole && id !== decoy.trueRole);
-          const shownRole =
-            actual.trueRole === 'spy'
-              ? pickOne(
-                  spyTownsfolkPool.length > 0
-                    ? spyTownsfolkPool
-                    : getRolesByCategory('townsfolk').map((r) => r.id),
-                  rng,
-                )
-              : actual.trueRole;
-          const orderedPair = shuffleWithRng([actual, decoy], rng);
-          pair = {
-            playerA: orderedPair[0]!,
-            playerB: orderedPair[1]!,
-            role: shownRole,
-          };
-        }
-      }
-      if (!pair) {
-        pair = buildFalsePairInfo(observer, players, 'townsfolk', rng);
-      }
-      if (pair) {
+      if (healthy && candidates.length === 0) {
         results[observer.id]!.push({
           title: '세탁부의 정보',
-          headline: `${pair.playerA.name} 또는 ${pair.playerB.name} 중 1명이 [${formatRoleName(pair.role)}]입니다.`,
-          detail:
-            '두 사람 중 1명만 진짜 그 마을주민이며, 나머지 1명은 섞여 나온 다른 사람입니다.',
-          referencedPlayerIds: [pair.playerA.id, pair.playerB.id],
-          referencedRoles: [pair.role],
+          headline: '본인 외에 다른 마을주민이 없습니다 (0명).',
+          detail: '현재 마을에 본인을 제외한 다른 마을주민이 배치되지 않았습니다.',
         });
+      } else {
+        let pair = null;
+        if (healthy && candidates.length > 0) {
+          const actual = pickOne(candidates, rng);
+          const others = players.filter(
+            (p) => p.id !== observer.id && p.id !== actual.id,
+          );
+          if (others.length > 0) {
+            const decoy = pickOne(others, rng);
+            const spyTownsfolkPool = getRolesByCategory('townsfolk')
+              .map((r) => r.id)
+              .filter((id) => id !== observer.perceivedRole && id !== decoy.trueRole);
+            const shownRole =
+              actual.trueRole === 'spy'
+                ? pickOne(
+                    spyTownsfolkPool.length > 0
+                      ? spyTownsfolkPool
+                      : getRolesByCategory('townsfolk').map((r) => r.id),
+                    rng,
+                  )
+                : actual.trueRole;
+            const orderedPair = shuffleWithRng([actual, decoy], rng);
+            pair = {
+              playerA: orderedPair[0]!,
+              playerB: orderedPair[1]!,
+              role: shownRole,
+            };
+          }
+        }
+        if (!pair) {
+          pair = buildFalsePairInfo(observer, players, 'townsfolk', rng);
+        }
+        if (pair) {
+          results[observer.id]!.push({
+            title: '세탁부의 정보',
+            headline: `${pair.playerA.name} 또는 ${pair.playerB.name} 중 1명이 [${formatRoleName(pair.role)}]입니다.`,
+            detail:
+              '두 사람 중 1명만 진짜 그 마을주민이며, 나머지 1명은 섞여 나온 다른 사람입니다.',
+            referencedPlayerIds: [pair.playerA.id, pair.playerB.id],
+            referencedRoles: [pair.role],
+          });
+        }
       }
     }
 
@@ -577,9 +585,9 @@ export function resolveNightPhase(
       results[observer.id]!.push({
         title: '점쟁이의 점술 결과',
         headline: shownHit
-          ? '예 — 지목한 2명 중 악마의 기운이 감지됩니다.'
+          ? '예 — 지목한 2명 안에 악마(또는 고정 함정 1명)의 기운이 감지됩니다.'
           : '아니오 — 지목한 2명 모두 악마가 아닙니다.',
-        detail: `점술 대상: ${targetNames} (선한 사람 중 1명이 가짜 반응 대상으로 정해져 있어 악마가 아닌데도 예가 나올 수 있습니다)`,
+        detail: `점술 대상: ${targetNames} (하수인은 반응하지 않으며, 게임 끝까지 고정된 선한 함정 1명이 포함되어도 예가 뜰 수 있습니다)`,
         referencedPlayerIds: chosen.map((c) => c.id),
       });
     }
@@ -658,7 +666,7 @@ export function resolveNightPhase(
       : `어젯밤 ${killedNames.join(', ')} 님이 사망한 채 발견되었습니다.`;
 
   storytellerLogs.push({
-    id: `night-${state.dayNumber}-summary`,
+    id: `night-${state.dayNumber}-summary-${storytellerLogs.length}`,
     day: state.dayNumber,
     phase: 'night',
     publicMessage: morningAnnouncement,

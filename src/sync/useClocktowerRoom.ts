@@ -53,6 +53,23 @@ function makeActionId(playerId: string): string {
   return `${Date.now()}_${playerId}_${rand}`;
 }
 
+export function resolveInitialSessionForUrl(search: string): StoredSession | null {
+  const saved = loadSession();
+  if (!saved) return null;
+  const params = new URLSearchParams(search);
+  const urlRoom = params
+    .get('room')
+    ?.trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+  // 다른 방의 초대 QR/링크로 들어왔다면 이전 방 세션을 덮어쓰지 않고 새 방 입장 화면을 열어줌
+  if (urlRoom && urlRoom !== saved.roomCode) {
+    clearSession();
+    return null;
+  }
+  return saved;
+}
+
 export function useClocktowerRoom(): ClocktowerRoomHook {
   const initialMode =
     typeof window !== 'undefined' &&
@@ -64,7 +81,9 @@ export function useClocktowerRoom(): ClocktowerRoomHook {
   const [firebaseCfg, setFirebaseCfg] = useState<FirebaseClientConfig | null>(() =>
     loadFirebaseConfig(),
   );
-  const [session, setSession] = useState<StoredSession | null>(() => loadSession());
+  const [session, setSession] = useState<StoredSession | null>(() =>
+    resolveInitialSessionForUrl(typeof window !== 'undefined' ? window.location.search : ''),
+  );
   const [publicState, setPublicState] = useState<PublicRoomState | null>(null);
   const [privateState, setPrivateState] = useState<PrivatePlayerState | null>(null);
   const [connected, setConnected] = useState<boolean>(true);
