@@ -87,13 +87,18 @@ export function startNomination(
     ) {
       const aliveBefore = players.filter((p) => p.alive).length;
       nominator.alive = false;
+      if (nominator.trueRole === 'butler') {
+        nominator.butlerMasterId = null;
+      }
       clearPoisonIfPoisonerDead(players);
 
       let swNote = '';
+      let nextHistory = state.nightHistory ?? {};
       if (ROLES[nominator.trueRole].category === 'demon') {
         const sw = tryPromoteScarletWoman(players, aliveBefore);
         if (sw) {
           swNote = ' (승계 진행)';
+          nextHistory = recordDayPromotionHistory(nextHistory, state.dayNumber, sw.id);
         }
       }
 
@@ -118,6 +123,7 @@ export function startNomination(
           executedTodayPlayerId: nominator.id,
           activeNomination: null,
           onTheBlock: null,
+          nightHistory: nextHistory,
           winner: victory.winner,
           winReason: victory.winReason,
           announcements: [msg, victory.winReason],
@@ -137,6 +143,7 @@ export function startNomination(
         onTheBlock: null,
         pendingNightActions: {},
         pendingNightResults: {},
+        nightHistory: nextHistory,
         nightConfirmedIds: [],
         dayTimerEndsAt: null,
         announcements: [msg, `${state.dayNumber + 1}일차 밤이 되었습니다.`],
@@ -186,7 +193,12 @@ function isButlerBlockedFromYes(
   players: readonly GrimoirePlayer[],
   session: NominationSession,
 ): 'allowed' | 'blocked' | 'wait_for_master' {
-  if (!voter.alive || voter.perceivedRole !== 'butler' || !voter.butlerMasterId) {
+  if (
+    !voter.alive ||
+    voter.trueRole !== 'butler' ||
+    !isPlayerHealthy(voter) ||
+    !voter.butlerMasterId
+  ) {
     return 'allowed';
   }
   const master = players.find((p) => p.id === voter.butlerMasterId);
@@ -436,7 +448,8 @@ export function resolveEndOfDay(state: GrimoireState): GrimoireState {
   if (state.onTheBlock) {
     const victim = players.find((p) => p.id === state.onTheBlock!.playerId);
     if (victim && !victim.alive) {
-      executedTodayPlayerId = victim.id;
+      // 이미 사망한 플레이어에 대한 처형은 장의사("처형으로 사망") 트리거 대상이 아님
+      executedTodayPlayerId = null;
       headlineMsg = `${victim.name} 님이 처형 확정되었습니다 (이미 사망 상태).`;
       logs.push({
         id: `day-${state.dayNumber}-exec-dead-${Date.now()}`,
@@ -447,6 +460,9 @@ export function resolveEndOfDay(state: GrimoireState): GrimoireState {
     } else if (victim && victim.alive) {
       const aliveBefore = players.filter((p) => p.alive).length;
       victim.alive = false;
+      if (victim.trueRole === 'butler') {
+        victim.butlerMasterId = null;
+      }
       executedTodayPlayerId = victim.id;
       clearPoisonIfPoisonerDead(players);
       headlineMsg = `${victim.name} 님이 마을의 투표로 처형되었습니다.`;

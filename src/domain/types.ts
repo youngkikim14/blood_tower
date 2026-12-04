@@ -253,13 +253,25 @@ export type PlayerActionPayload =
   | { type: 'reorder_seats'; playerId: string; orderedIds: string[] }
   | { type: 'update_settings'; playerId: string; settings: Partial<RoomSettings> }
   | { type: 'start_game'; playerId: string }
-  | { type: 'submit_night_action'; playerId: string; targetIds: string[]; noteOnly: boolean }
-  | { type: 'confirm_night_result'; playerId: string }
-  | { type: 'start_nomination_phase'; playerId: string }
+  | {
+      type: 'submit_night_action';
+      playerId: string;
+      targetIds: string[];
+      noteOnly: boolean;
+      nightNumber?: number;
+    }
+  | { type: 'confirm_night_result'; playerId: string; nightNumber?: number }
+  | { type: 'start_nomination_phase'; playerId: string; dayNumber?: number }
   | { type: 'nominate'; playerId: string; nomineeId: string }
-  | { type: 'cast_vote'; playerId: string; vote: 'yes' | 'no' }
+  | {
+      type: 'cast_vote';
+      playerId: string;
+      vote: 'yes' | 'no';
+      nomineeId?: string;
+      voterIndex?: number;
+    }
   | { type: 'use_slayer'; playerId: string; targetId: string }
-  | { type: 'end_day'; playerId: string }
+  | { type: 'end_day'; playerId: string; dayNumber?: number }
   | { type: 'host_force_advance'; playerId: string }
   | { type: 'reset_to_lobby'; playerId: string };
 

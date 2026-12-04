@@ -59,7 +59,7 @@ function normalizeSettings(raw: Partial<RoomSettings> | undefined): RoomSettings
   return {
     presetId: raw?.presetId ?? 'active_balanced',
     customRoles: asArray(raw?.customRoles),
-    discussionSeconds: raw?.discussionSeconds ?? 240,
+    discussionSeconds: raw?.discussionSeconds ?? 600,
     allowSelfNomination: raw?.allowSelfNomination ?? true,
   };
 }
@@ -89,7 +89,9 @@ export function normalizePublicState(
 ): PublicRoomState {
   const reveal = raw.revealGrimoire
     ? {
-        players: asArray<SpyGrimoireEntry>(raw.revealGrimoire.players),
+        players: asArray<SpyGrimoireEntry>(raw.revealGrimoire.players).sort(
+          (a, b) => a.seatIndex - b.seatIndex,
+        ),
         demonBluffs: asArray<RoleId>(raw.revealGrimoire.demonBluffs),
         logs: asArray<GameLogEntry>(raw.revealGrimoire.logs),
       }
@@ -101,7 +103,9 @@ export function normalizePublicState(
     phase: raw.phase ?? 'lobby',
     dayNumber: raw.dayNumber ?? 0,
     settings: normalizeSettings(raw.settings),
-    players: asArray(raw.players),
+    players: asArray<PublicRoomState['players'][number]>(raw.players).sort(
+      (a, b) => a.seatIndex - b.seatIndex,
+    ),
     nightSubmittedIds: asArray(raw.nightSubmittedIds),
     nightConfirmedIds: asArray(raw.nightConfirmedIds),
     activeNomination: normalizeNomination(raw.activeNomination),
@@ -154,7 +158,11 @@ export function normalizePrivateState(
       ),
     })),
     nightConfirmed: Boolean(raw.nightConfirmed),
-    spyGrimoire: raw.spyGrimoire ? asArray(raw.spyGrimoire) : null,
+    spyGrimoire: raw.spyGrimoire
+      ? asArray<SpyGrimoireEntry>(raw.spyGrimoire).sort(
+          (a, b) => a.seatIndex - b.seatIndex,
+        )
+      : null,
     updatedAt: raw.updatedAt ?? Date.now(),
   };
 }
@@ -162,6 +170,7 @@ export function normalizePrivateState(
 export function normalizeActionEnvelope(
   raw: PlayerActionEnvelope,
 ): PlayerActionEnvelope {
+  if (!raw || !raw.payload) return raw;
   const payload = raw.payload as PlayerActionPayload;
   if (payload.type === 'submit_night_action') {
     return {
@@ -182,14 +191,15 @@ export function normalizeActionEnvelope(
     };
   }
   if (payload.type === 'update_settings') {
+    const rawSettings = payload.settings ?? {};
     return {
       ...raw,
       payload: {
         ...payload,
         settings: {
-          ...payload.settings,
-          ...(payload.settings.customRoles !== undefined
-            ? { customRoles: asArray(payload.settings.customRoles) }
+          ...rawSettings,
+          ...(rawSettings.customRoles !== undefined
+            ? { customRoles: asArray(rawSettings.customRoles) }
             : {}),
         },
       },

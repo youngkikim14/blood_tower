@@ -185,11 +185,20 @@ export function useClocktowerRoom(): ClocktowerRoomHook {
     if (session.isHost) {
       const recovered = loadHostGrimoire(session.roomCode);
       if (recovered) {
-        hostGrimoireRef.current = recovered;
+        const normalizedRecovered: GrimoireState = {
+          ...recovered,
+          nightHistory: recovered.nightHistory ?? {},
+          pendingNightActions: recovered.pendingNightActions ?? {},
+          pendingNightResults: recovered.pendingNightResults ?? {},
+          nightConfirmedIds: recovered.nightConfirmedIds ?? [],
+          announcements: recovered.announcements ?? [],
+          logs: recovered.logs ?? [],
+        };
+        hostGrimoireRef.current = normalizedRecovered;
         void transport.publishHostSnapshot(
           session.roomCode,
-          projectPublicState(recovered),
-          projectPrivateStates(recovered),
+          projectPublicState(normalizedRecovered),
+          projectPrivateStates(normalizedRecovered),
         );
       }
       unsubActions = transport.subscribeActions(session.roomCode, (envelope) => {
@@ -288,9 +297,9 @@ export function useClocktowerRoom(): ClocktowerRoomHook {
           return;
         }
 
-        // 현재 공개 상태 1회 조회하여 닉네임 중복/게임 시작 여부 선검증
+        // 현재 공개 상태 1회 조회하여 닉네임 중복/게임 시작/정원 여부 선검증
         const currentPublic = await new Promise<PublicRoomState | null>((resolve) => {
-          const timer = setTimeout(() => resolve(null), 2000);
+          const timer = setTimeout(() => resolve(null), 5000);
           const unsub = transport.subscribePublic(code, (st) => {
             clearTimeout(timer);
             unsub();
@@ -312,6 +321,11 @@ export function useClocktowerRoom(): ClocktowerRoomHook {
           if (currentPublic.phase !== 'lobby' && !existingSameId) {
             transport.destroy();
             setError('이미 게임이 시작되었습니다. 기존 참가자라면 이름과 PIN을 정확히 입력하세요.');
+            return;
+          }
+          if (currentPublic.players.length >= 15 && !existingSameId) {
+            transport.destroy();
+            setError('최대 15명까지만 입장할 수 있습니다.');
             return;
           }
         }

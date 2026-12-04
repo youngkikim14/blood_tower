@@ -151,6 +151,26 @@ function toSpyGrimoire(players: readonly GrimoirePlayer[]): SpyGrimoireEntry[] {
     }));
 }
 
+function sanitizePublicNomination(
+  nom: GrimoireState['activeNomination'],
+): PublicRoomState['activeNomination'] {
+  if (!nom) return null;
+  const maskedVotes: Record<string, 'yes' | 'no'> = {};
+  for (const [pid, vote] of Object.entries(nom.votes)) {
+    maskedVotes[pid] = vote === 'pending_butler' ? 'yes' : vote;
+  }
+  return {
+    nominatorId: nom.nominatorId,
+    nomineeId: nom.nomineeId,
+    votingOrder: [...nom.votingOrder],
+    currentVoterIndex: nom.currentVoterIndex,
+    votes: maskedVotes,
+    butlerMasterId: null,
+    requiredVotes: nom.requiredVotes,
+    finished: nom.finished,
+  };
+}
+
 export function projectPublicState(state: GrimoireState): PublicRoomState {
   const ordered = [...state.players].sort((a, b) => a.seatIndex - b.seatIndex);
   return {
@@ -172,7 +192,7 @@ export function projectPublicState(state: GrimoireState): PublicRoomState {
     })),
     nightSubmittedIds: Object.keys(state.pendingNightActions),
     nightConfirmedIds: [...state.nightConfirmedIds],
-    activeNomination: state.activeNomination,
+    activeNomination: sanitizePublicNomination(state.activeNomination),
     onTheBlock: state.onTheBlock,
     dayTimerEndsAt: state.dayTimerEndsAt,
     winner: state.winner,
@@ -422,8 +442,39 @@ export function applyPlayerAction(
 
     case 'submit_night_action': {
       if (state.phase !== 'night_action') return state;
+      if (action.nightNumber !== undefined && action.nightNumber !== state.dayNumber) {
+        return state;
+      }
       const player = state.players.find((p) => p.id === action.playerId);
       if (!player || !player.alive) return state;
+
+      const prompt = getNightPromptForPlayer(state, player);
+      const eligibleSet = new Set(prompt?.eligibleTargetIds ?? []);
+      const uniqueValidTargets: string[] = [];
+      for (const tid of action.targetIds ?? []) {
+        if (eligibleSet.has(tid) && !uniqueValidTargets.includes(tid)) {
+          uniqueValidTargets.push(tid);
+        }
+      }
+
+      if (prompt) {
+        if (prompt.mode === 'pick_two_any' && uniqueValidTargets.length < 2) {
+          throw new Error('서로 다른 2명을 선택해야 합니다.');
+        }
+        if (
+          (prompt.mode === 'pick_one_any' ||
+            prompt.mode === 'pick_one_other' ||
+            prompt.mode === 'preselect_ravenkeeper') &&
+          uniqueValidTargets.length < 1
+        ) {
+          throw new Error('유효한 대상 1명을 선택해야 합니다.');
+        }
+      }
+
+      const normalizedTargets =
+        prompt?.mode === 'pick_two_any'
+          ? uniqueValidTargets.slice(0, 2)
+          : uniqueValidTargets.slice(0, 1);
 
       const nextState: GrimoireState = {
         ...state,
@@ -432,8 +483,8 @@ export function applyPlayerAction(
           [action.playerId]: {
             playerId: action.playerId,
             nightNumber: state.dayNumber,
-            targetIds: [...(action.targetIds ?? [])],
-            noteOnly: action.noteOnly,
+            targetIds: normalizedTargets,
+            noteOnly: prompt?.mode === 'none' || action.noteOnly,
             submittedAt: Date.now(),
           },
         },
@@ -448,6 +499,9 @@ export function applyPlayerAction(
 
     case 'confirm_night_result': {
       if (state.phase !== 'night_result') return state;
+      if (action.nightNumber !== undefined && action.nightNumber !== state.dayNumber) {
+        return state;
+      }
       if (state.nightConfirmedIds.includes(action.playerId)) return state;
 
       const nextConfirmed = [...state.nightConfirmedIds, action.playerId];
@@ -473,6 +527,9 @@ export function applyPlayerAction(
         throw new Error('방장만 지목 단계를 열 수 있습니다.');
       }
       if (state.phase !== 'day_discuss') return state;
+      if (action.dayNumber !== undefined && action.dayNumber !== state.dayNumber) {
+        return state;
+      }
       return {
         ...state,
         phase: 'day_nomination',
@@ -487,6 +544,20 @@ export function applyPlayerAction(
     }
 
     case 'cast_vote': {
+      if (state.phase !== 'day_voting' || !state.activeNomination) {
+        if (action.nomineeId !== undefined || action.voterIndex !== undefined) {
+          return state;
+        }
+        return castSequentialVote(state, action.playerId, action.vote);
+      }
+      if (
+        (action.nomineeId !== undefined &&
+          action.nomineeId !== state.activeNomination.nomineeId) ||
+        (action.voterIndex !== undefined &&
+          action.voterIndex !== state.activeNomination.currentVoterIndex)
+      ) {
+        return state;
+      }
       return castSequentialVote(state, action.playerId, action.vote);
     }
 
@@ -498,6 +569,9 @@ export function applyPlayerAction(
       if (action.playerId !== state.hostId) {
         throw new Error('방장만 오늘 낮을 마감할 수 있습니다.');
       }
+      if (action.dayNumber !== undefined && action.dayNumber !== state.dayNumber) {
+        return state;
+      }
       return resolveEndOfDay(state);
     }
 
@@ -507,15 +581,43 @@ export function applyPlayerAction(
       }
       if (state.phase === 'night_action') {
         const filled = { ...state.pendingNightActions };
+        const playerById = new Map(state.players.map((pl) => [pl.id, pl]));
         for (const p of state.players) {
           if (p.alive && !filled[p.id]) {
             const prompt = getNightPromptForPlayer(state, p);
             let defaultTargets: string[] = [];
-            if (prompt && prompt.eligibleTargetIds.length > 0) {
+            if (prompt && prompt.eligibleTargetIds.length > 0 && prompt.mode !== 'none') {
+              const livingEligible = prompt.eligibleTargetIds.filter(
+                (id) => playerById.get(id)?.alive,
+              );
+              const livingNonSelf = livingEligible.filter((id) => id !== p.id);
+              const livingGoodNonSelf = livingNonSelf.filter(
+                (id) => playerById.get(id)?.team === 'good',
+              );
+
               if (prompt.mode === 'pick_two_any' && prompt.eligibleTargetIds.length >= 2) {
-                defaultTargets = prompt.eligibleTargetIds.slice(0, 2);
-              } else if (prompt.mode !== 'none') {
-                defaultTargets = [prompt.eligibleTargetIds[0]!];
+                const preferred =
+                  livingNonSelf.length >= 2
+                    ? livingNonSelf
+                    : livingEligible.length >= 2
+                      ? livingEligible
+                      : prompt.eligibleTargetIds;
+                defaultTargets = preferred.slice(0, 2);
+              } else if (prompt.mode === 'pick_one_any') {
+                // 임프/독살범이 0번 좌석일 때 자결·자독하거나 아군을 노리는 사고 방지
+                const preferred =
+                  p.team === 'evil' && livingGoodNonSelf.length > 0
+                    ? livingGoodNonSelf
+                    : livingNonSelf.length > 0
+                      ? livingNonSelf
+                      : livingEligible.length > 0
+                        ? livingEligible
+                        : prompt.eligibleTargetIds;
+                defaultTargets = [preferred[0]!];
+              } else {
+                const preferred =
+                  livingEligible.length > 0 ? livingEligible : prompt.eligibleTargetIds;
+                defaultTargets = [preferred[0]!];
               }
             }
             filled[p.id] = {

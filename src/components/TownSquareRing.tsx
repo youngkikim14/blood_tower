@@ -133,12 +133,7 @@ export function TownSquareRing({
                     width: '18px',
                     height: '18px',
                     borderRadius: '50%',
-                    background:
-                      voteMark === 'yes'
-                        ? '#c89b4b'
-                        : voteMark === 'pending_butler'
-                          ? '#4f8fc9'
-                          : '#2d313d',
+                    background: voteMark === 'yes' ? '#c89b4b' : '#2d313d',
                     color: voteMark === 'yes' ? '#0b0c10' : '#f1e8d8',
                     fontSize: '0.68rem',
                     fontWeight: 700,
@@ -147,7 +142,7 @@ export function TownSquareRing({
                     justifyContent: 'center',
                   }}
                 >
-                  {voteMark === 'yes' ? '찬' : voteMark === 'pending_butler' ? '대' : '기'}
+                  {voteMark === 'yes' ? '찬' : '기'}
                 </span>
               )}
             </div>

@@ -87,8 +87,10 @@ export function buildFalsePairInfo(
   );
   if (others.length < 2) return null;
 
+  const allCategoryRoles = getRolesByCategory(category).map((r) => r.id);
+  const filteredRoles = allCategoryRoles.filter((id) => id !== observer.perceivedRole);
   const candidateRoles = shuffleWithRng(
-    getRolesByCategory(category).map((r) => r.id),
+    filteredRoles.length > 0 ? filteredRoles : allCategoryRoles,
     rng,
   );
 

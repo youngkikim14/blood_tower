@@ -362,10 +362,15 @@ export function resolveNightPhase(
         );
         if (others.length > 0) {
           const decoy = pickOne(others, rng);
+          const spyTownsfolkPool = getRolesByCategory('townsfolk')
+            .map((r) => r.id)
+            .filter((id) => id !== observer.perceivedRole && id !== decoy.trueRole);
           const shownRole =
             actual.trueRole === 'spy'
               ? pickOne(
-                  getRolesByCategory('townsfolk').map((r) => r.id),
+                  spyTownsfolkPool.length > 0
+                    ? spyTownsfolkPool
+                    : getRolesByCategory('townsfolk').map((r) => r.id),
                   rng,
                 )
               : actual.trueRole;
@@ -409,10 +414,15 @@ export function resolveNightPhase(
             (p) => p.id !== observer.id && p.id !== actual.id,
           );
           const decoy = pickOne(others, rng);
+          const spyOutsiderPool = getRolesByCategory('outsider')
+            .map((r) => r.id)
+            .filter((id) => id !== decoy.trueRole);
           const shownRole =
             actual.trueRole === 'spy'
               ? pickOne(
-                  getRolesByCategory('outsider').map((r) => r.id),
+                  spyOutsiderPool.length > 0
+                    ? spyOutsiderPool
+                    : getRolesByCategory('outsider').map((r) => r.id),
                   rng,
                 )
               : actual.trueRole;
@@ -465,10 +475,15 @@ export function resolveNightPhase(
           (p) => p.id !== observer.id && p.id !== actual.id,
         );
         const decoy = pickOne(others, rng);
+        const recluseMinionPool = getRolesByCategory('minion')
+          .map((r) => r.id)
+          .filter((id) => id !== decoy.trueRole);
         const shownRole =
           actual.trueRole === 'recluse'
             ? pickOne(
-                getRolesByCategory('minion').map((r) => r.id),
+                recluseMinionPool.length > 0
+                  ? recluseMinionPool
+                  : getRolesByCategory('minion').map((r) => r.id),
                 rng,
               )
             : actual.trueRole;

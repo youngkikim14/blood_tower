@@ -163,6 +163,31 @@ export function WaitingRoom({
           </div>
         )}
 
+        {!isHost &&
+          room.session &&
+          !publicState.players.some((p) => p.id === room.session!.playerId) && (
+            <div className="announcement-box" role="status">
+              <strong className="body-text">방장에게 입장 등록을 요청하는 중입니다...</strong>
+              <span className="muted-text">
+                몇 초가 지나도 목록에 내 이름이 뜨지 않으면 아래 버튼을 눌러 다시 요청하세요.
+              </span>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() =>
+                  void room.sendAction({
+                    type: 'join',
+                    playerId: room.session!.playerId,
+                    name: room.session!.name,
+                    pin: room.session!.pin,
+                  })
+                }
+              >
+                입장 다시 요청하기
+              </button>
+            </div>
+          )}
+
         <div className="responsive-grid">
         <section className="surface-panel brass" style={{ alignItems: 'center', textAlign: 'center' }}>
           <h2 className="section-heading">친구 초대 QR 코드</h2>

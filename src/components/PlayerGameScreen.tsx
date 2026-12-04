@@ -67,6 +67,8 @@ export function PlayerGameScreen({
   const [slayerTarget, setSlayerTarget] = useState<string>('');
   const [showSpyModal, setShowSpyModal] = useState<boolean>(false);
   const [submittingNight, setSubmittingNight] = useState<boolean>(false);
+  const [actionBusy, setActionBusy] = useState<boolean>(false);
+  const [confirmForceAdvance, setConfirmForceAdvance] = useState<boolean>(false);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [notebook, setNotebook] = useState<PlayerNotebook>(() =>
     loadPlayerNotebook(publicState.roomCode, myId),
@@ -79,6 +81,9 @@ export function PlayerGameScreen({
   // 페이즈 전환 시 비밀 가림막 자동 복원 & 선택 초기화 & 알림음
   useEffect(() => {
     if (prevPhaseRef.current !== publicState.phase) {
+      setShowSlayerModal(false);
+      setActionBusy(false);
+      setConfirmForceAdvance(false);
       if (
         publicState.phase === 'night_action' ||
         publicState.phase === 'night_result'
@@ -87,6 +92,12 @@ export function PlayerGameScreen({
         setSelectedTargets([]);
         setSubmittingNight(false);
         setTab('role');
+      }
+      if (
+        publicState.phase === 'night_action' ||
+        publicState.phase === 'game_over'
+      ) {
+        setShowSpyModal(false);
       }
       if (
         publicState.phase === 'night_result' ||
@@ -122,9 +133,10 @@ export function PlayerGameScreen({
     prevVoterRef.current = activeVoterId;
   }, [activeVoterId, myId]);
 
-  // 낮 토론 타이머 카운트다운
+  // 낮 토론 타이머 카운트다운 (진입 즉시 현재 시각 동기화해 잘못된 초기 잔여시간 방지)
   useEffect(() => {
     if (!publicState.dayTimerEndsAt || publicState.phase !== 'day_discuss') return;
+    setNowMs(Date.now());
     const interval = setInterval(() => {
       const now = Date.now();
       setNowMs(now);
@@ -220,6 +232,18 @@ export function PlayerGameScreen({
     });
   };
 
+  const runGuardedAction = async (
+    payload: Parameters<ClocktowerRoomHook['sendAction']>[0],
+  ) => {
+    if (actionBusy) return;
+    setActionBusy(true);
+    try {
+      await room.sendAction(payload);
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
   const handleSubmitNight = async (noteOnlySkip = false) => {
     const prompt = privateState.nightPrompt;
     if (!prompt || prompt.submitted || submittingNight) return;
@@ -243,6 +267,7 @@ export function PlayerGameScreen({
         playerId: myId,
         targetIds: noteOnlySkip ? [] : selectedTargets,
         noteOnly: prompt.mode === 'none',
+        nightNumber: publicState.dayNumber,
       });
     } finally {
       setSubmittingNight(false);
@@ -399,8 +424,12 @@ export function PlayerGameScreen({
                     !privateState.nightPrompt.submitted
                       ? `${publicState.dayNumber}일차 밤 행동을 제출할 차례입니다!`
                       : publicState.phase === 'night_result' &&
-                          privateState.alive &&
-                          !privateState.nightConfirmed
+                          ((privateState.alive && !privateState.nightConfirmed) ||
+                            (!privateState.alive &&
+                              (Boolean(privateState.spyGrimoire) ||
+                                privateState.nightResults.some(
+                                  (c) => !c.title.includes('밤 기록'),
+                                ))))
                         ? `${publicState.dayNumber}일차 밤 결과가 도착했습니다!`
                         : '주변 시선 보호를 위해 역할이 가려져 있습니다'}
                   </strong>
@@ -598,14 +627,16 @@ export function PlayerGameScreen({
                           <button
                             type="button"
                             className="btn-primary"
+                            disabled={actionBusy}
                             onClick={() =>
-                              void room.sendAction({
+                              void runGuardedAction({
                                 type: 'confirm_night_result',
                                 playerId: myId,
+                                nightNumber: publicState.dayNumber,
                               })
                             }
                           >
-                            확인 완료 (아침으로 이동)
+                            {actionBusy ? '전송 중...' : '확인 완료 (아침으로 이동)'}
                           </button>
                         )
                       ) : (
@@ -720,10 +751,12 @@ export function PlayerGameScreen({
                   <button
                     type="button"
                     className="btn-primary"
+                    disabled={actionBusy}
                     onClick={() =>
-                      void room.sendAction({
+                      void runGuardedAction({
                         type: 'start_nomination_phase',
                         playerId: myId,
+                        dayNumber: publicState.dayNumber,
                       })
                     }
                   >
@@ -768,9 +801,17 @@ export function PlayerGameScreen({
                 timerText={timerText}
                 selectedPlayerId={nomineeChoice}
                 onSelectPlayer={(pid) => {
-                  if (publicState.phase === 'day_nomination') {
-                    setNomineeChoice(pid);
+                  if (
+                    publicState.phase !== 'day_nomination' ||
+                    !privateState.alive ||
+                    me?.nominatedToday
+                  ) {
+                    return;
                   }
+                  const target = playerById.get(pid);
+                  if (!target || target.wasNominatedToday) return;
+                  if (!publicState.settings.allowSelfNomination && pid === myId) return;
+                  setNomineeChoice(pid);
                 }}
               />
             </section>
@@ -817,12 +858,14 @@ export function PlayerGameScreen({
                       <button
                         type="button"
                         className="btn-primary"
-                        disabled={butlerStatus === 'blocked'}
+                        disabled={butlerStatus === 'blocked' || actionBusy}
                         onClick={() =>
-                          void room.sendAction({
+                          void runGuardedAction({
                             type: 'cast_vote',
                             playerId: myId,
                             vote: 'yes',
+                            nomineeId: publicState.activeNomination!.nomineeId,
+                            voterIndex: publicState.activeNomination!.currentVoterIndex,
                           })
                         }
                       >
@@ -831,11 +874,14 @@ export function PlayerGameScreen({
                       <button
                         type="button"
                         className="btn-secondary"
+                        disabled={actionBusy}
                         onClick={() =>
-                          void room.sendAction({
+                          void runGuardedAction({
                             type: 'cast_vote',
                             playerId: myId,
                             vote: 'no',
+                            nomineeId: publicState.activeNomination!.nomineeId,
+                            voterIndex: publicState.activeNomination!.currentVoterIndex,
                           })
                         }
                       >
@@ -877,10 +923,12 @@ export function PlayerGameScreen({
                   <button
                     type="button"
                     className="btn-primary"
+                    disabled={actionBusy}
                     onClick={() =>
-                      void room.sendAction({
+                      void runGuardedAction({
                         type: 'start_nomination_phase',
                         playerId: myId,
+                        dayNumber: publicState.dayNumber,
                       })
                     }
                   >
@@ -924,10 +972,10 @@ export function PlayerGameScreen({
                       <button
                         type="button"
                         className="btn-primary"
-                        disabled={!nomineeChoice}
+                        disabled={!nomineeChoice || actionBusy}
                         onClick={() => {
                           if (!nomineeChoice) return;
-                          void room.sendAction({
+                          void runGuardedAction({
                             type: 'nominate',
                             playerId: myId,
                             nomineeId: nomineeChoice,
@@ -965,8 +1013,13 @@ export function PlayerGameScreen({
                     <button
                       type="button"
                       className="btn-secondary"
+                      disabled={actionBusy}
                       onClick={() =>
-                        void room.sendAction({ type: 'end_day', playerId: myId })
+                        void runGuardedAction({
+                          type: 'end_day',
+                          playerId: myId,
+                          dayNumber: publicState.dayNumber,
+                        })
                       }
                     >
                       오늘 지목 마감 및 밤으로 넘어가기
@@ -1008,18 +1061,40 @@ export function PlayerGameScreen({
               누군가 화면을 닫거나 배터리 방전으로 멈춘 경우에만 현재 단계를 강제로
               진행하세요.
             </p>
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={() =>
-                void room.sendAction({
-                  type: 'host_force_advance',
-                  playerId: myId,
-                })
-              }
-            >
-              현재 단계 강제 다음 진행
-            </button>
+            {!confirmForceAdvance ? (
+              <button
+                type="button"
+                className="btn-ghost"
+                disabled={actionBusy}
+                onClick={() => setConfirmForceAdvance(true)}
+              >
+                현재 단계 강제 다음 진행
+              </button>
+            ) : (
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="btn-danger"
+                  disabled={actionBusy}
+                  onClick={() => {
+                    setConfirmForceAdvance(false);
+                    void runGuardedAction({
+                      type: 'host_force_advance',
+                      playerId: myId,
+                    });
+                  }}
+                >
+                  정말 강제 진행하기
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={() => setConfirmForceAdvance(false)}
+                >
+                  취소
+                </button>
+              </div>
+            )}
           </section>
         )}
       </main>
@@ -1093,10 +1168,10 @@ export function PlayerGameScreen({
             <button
               type="button"
               className="btn-danger"
-              disabled={!slayerTarget}
+              disabled={!slayerTarget || actionBusy}
               onClick={() => {
                 if (!slayerTarget) return;
-                void room.sendAction({
+                void runGuardedAction({
                   type: 'use_slayer',
                   playerId: myId,
                   targetId: slayerTarget,

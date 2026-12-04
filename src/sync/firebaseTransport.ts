@@ -113,6 +113,7 @@ export class FirebaseTransport implements RoomTransport {
     const unsub = onChildAdded(r, (snap) => {
       if (!snap.exists()) return;
       const envelope = normalizeActionEnvelope(snap.val() as PlayerActionEnvelope);
+      if (!envelope?.actionId || !envelope?.payload) return;
       if (seen.has(envelope.actionId)) return;
       seen.add(envelope.actionId);
       onAction(envelope);
