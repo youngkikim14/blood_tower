@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER_COUNT_DISTRIBUTION, ROLE_LIST, ROLES } from '@data/troubleBrewing';
+import {
+  PLAYER_COUNT_DISTRIBUTION,
+  ROLE_LIST,
+  ROLES,
+  getRoleNightGuide,
+} from '@data/troubleBrewing';
 import type { RoleId } from '@domain/types';
 import {
   createInitialGrimoireState,
@@ -165,13 +170,14 @@ describe('Trouble Brewing 셋업 및 인원 배분', () => {
     expect(projectPublicState(activeState).revealGrimoire).toBeNull();
   });
 
-  it('22종 모든 캐릭터가 도움말용 시점 라벨과 실전 팁을 포함한다', () => {
+  it('22종 모든 캐릭터가 도움말용 시점 라벨, 밤 조작법, 실전 팁을 포함한다', () => {
     expect(ROLE_LIST).toHaveLength(22);
     for (const r of ROLE_LIST) {
       expect(r.timingLabel.length).toBeGreaterThan(0);
       expect(r.abilitySummary.length).toBeGreaterThan(0);
       expect(r.abilityDetail.length).toBeGreaterThan(0);
       expect(r.playTip.length).toBeGreaterThan(0);
+      expect(getRoleNightGuide(r).length).toBeGreaterThan(0);
     }
   });
 });

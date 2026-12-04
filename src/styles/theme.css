@@ -205,6 +205,7 @@ button {
 }
 
 @media (max-width: 420px) {
+  .segmented-4 .segmented-btn,
   .segmented-5 .segmented-btn {
     padding: 6px 2px;
     font-size: 0.75rem;
@@ -601,6 +602,53 @@ button {
   font-size: var(--text-sm);
   color: #e6d5b8;
   margin: 0;
+}
+
+.step-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step-row {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.step-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(200, 155, 75, 0.16);
+  border: 1px solid var(--border-brass);
+  color: var(--accent-brass-bright);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-table {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 620px) {
+  .compare-table {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* 갤럭시 폴드 시리즈 펼친 화면 (620px ~ 960px) 및 태블릿/데스크톱 반응형 */

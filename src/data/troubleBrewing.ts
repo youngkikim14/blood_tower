@@ -436,6 +436,38 @@ export function getRolesByCategory(category: RoleCategory): RoleDefinition[] {
   return ROLE_LIST.filter((r) => r.category === category);
 }
 
+export function getRoleNightGuide(role: RoleDefinition): string {
+  switch (role.id) {
+    case 'washerwoman':
+    case 'librarian':
+    case 'investigator':
+    case 'chef':
+      return '첫날 밤: 1단계 직감 메모 후 2단계에 자동 단서 수신 / 둘째 밤~: 직감 메모 후 평온한 밤 확인';
+    case 'empath':
+      return '매 밤: 1단계 직감 메모 제출 → 2단계에 살아있는 양옆 이웃 중 악인 수 자동 수신';
+    case 'fortune_teller':
+      return '매 밤: 1단계에 2명 선택 → 2단계에 악마(또는 레드 헤링) 포함 여부(예/아니오) 수신';
+    case 'undertaker':
+      return '첫날 밤: 직감 메모 / 둘째 밤~: 오늘 낮 처형자가 있을 때 2단계에 실제 역할 자동 수신';
+    case 'monk':
+      return '첫날 밤: 직감 메모 / 둘째 밤~: 1단계에 본인 제외 보호 대상 1명 선택';
+    case 'ravenkeeper':
+      return '첫날 밤: 직감 메모 / 둘째 밤~: 1단계에 사망 시 확인할 1명 사전 지정 → 그날 밤 사망 시 2단계에 정체 수신';
+    case 'butler':
+      return '매 밤(생존 시): 1단계에 내일 주인 1명 선택 (사망 후 제약 해제)';
+    case 'poisoner':
+      return '매 밤: 1단계에 중독시킬 1명 선택 → 그날 밤과 내일 낮 동안 능력 교란';
+    case 'spy':
+      return '매 밤(사망 후 포함): 1단계 직감 메모 → 2단계에 "스파이 전용 마도서 열람" 버튼으로 전체 역할 열람';
+    case 'imp':
+      return '첫날 밤: 직감 메모 후 2단계에 하수인·블러프 3개 확인 / 둘째 밤~: 1단계에 살해 대상 1명 선택';
+    case 'drunk':
+      return '위장 상태: 본인이 배정받은 가짜 마을주민의 밤 조작법대로 보이지만 실제로는 오정보 수신';
+    default:
+      return '밤에는 직감 메모(또는 넘기기) 후 평온한 밤 확인 — 고유 능력은 낮/상시/특수 조건에서 자동 발동';
+  }
+}
+
 export const CATEGORY_LABEL_KO: Record<RoleCategory, string> = {
   townsfolk: '마을주민',
   outsider: '외지인',

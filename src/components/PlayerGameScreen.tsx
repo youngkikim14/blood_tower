@@ -25,7 +25,7 @@ import {
 } from '@sync/identity';
 import type { ClocktowerRoomHook } from '@sync/useClocktowerRoom';
 import { GrimoireTable, NotesTab } from '@components/CodexAndNotes';
-import { HelpGuide } from '@components/HelpGuide';
+import { HelpGuide, type HelpSubTab } from '@components/HelpGuide';
 import { TownSquareRing } from '@components/TownSquareRing';
 
 interface PlayerGameScreenProps {
@@ -56,6 +56,10 @@ export function PlayerGameScreen({
   const me = publicState.players.find((p) => p.id === myId);
 
   const [tab, setTab] = useState<BottomTab>('role');
+  const [helpNav, setHelpNav] = useState<{ subTab: HelpSubTab; nonce: number }>({
+    subTab: 'rules',
+    nonce: 0,
+  });
   const [revealed, setRevealed] = useState<boolean>(false);
   const [selectedTargets, setSelectedTargets] = useState<string[]>([]);
   const [nomineeChoice, setNomineeChoice] = useState<string>('');
@@ -676,6 +680,20 @@ export function PlayerGameScreen({
               )}
             </section>
 
+            {isNightPhase && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  setHelpNav((prev) => ({ subTab: 'night', nonce: prev.nonce + 1 }));
+                  setTab('help');
+                }}
+              >
+                <HelpCircle size={16} />
+                밤 진행이 처음이신가요? 밤 흐름 가이드 보기
+              </button>
+            )}
+
             {/* 낮 동안 내 역할 탭에서도 빠르게 지목/처단자 접근 */}
             {(publicState.phase === 'day_discuss' ||
               publicState.phase === 'day_nomination') && (
@@ -964,6 +982,8 @@ export function PlayerGameScreen({
           <HelpGuide
             currentRoleId={privateState.perceivedRole}
             currentPlayerCount={publicState.players.length}
+            initialSubTab={helpNav.subTab}
+            initialSubTabNonce={helpNav.nonce}
           />
         )}
 
