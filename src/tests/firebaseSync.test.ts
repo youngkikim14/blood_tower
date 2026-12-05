@@ -107,14 +107,20 @@ describe('Firebase RTDB 직렬화 안전성 및 핵심 버그 회귀 테스트',
     expect(lobbyPub.publicLogs).toEqual([]);
     expect(lobbyPub.revealGrimoire).toBeNull();
 
-    // 2. 게임 시작 후 빈 targetIds 액션 Firebase 왕복
-    state = applyPlayerAction(state, { type: 'start_game', playerId: 'p1' });
+    // 2. 게임 시작 후 빈 targetIds 액션 Firebase 왕복 (비능력직 플레이어로 결정적 검증)
+    state = applyPlayerAction(state, { type: 'start_game', playerId: 'p1' }, () => 0.42);
+    const initialPrivs = projectPrivateStates(state);
+    const passivePlayer = state.players.find(
+      (p) => initialPrivs[p.id]?.nightPrompt?.mode === 'none',
+    )!;
+    expect(passivePlayer).toBeDefined();
+
     const emptyNightAction: PlayerActionEnvelope = {
       actionId: 'a1',
       createdAt: 1000,
       payload: {
         type: 'submit_night_action',
-        playerId: 'p1',
+        playerId: passivePlayer.id,
         targetIds: [],
         noteOnly: true,
       },
@@ -133,10 +139,9 @@ describe('Firebase RTDB 직렬화 안전성 및 핵심 버그 회귀 테스트',
     state = applyPlayerAction(state, roundTrippedAction.payload);
     const privMap = projectPrivateStates(state);
     const roundTrippedPriv = normalizePrivateState(
-      simulateFirebaseRoundTrip(stripUndefinedDeep(privMap.p1!)) as Record<
-        string,
-        unknown
-      >,
+      simulateFirebaseRoundTrip(
+        stripUndefinedDeep(privMap[passivePlayer.id]!),
+      ) as Record<string, unknown>,
     );
     expect(roundTrippedPriv.nightResults).toEqual([]);
     expect(roundTrippedPriv.nightHistory).toEqual([]);

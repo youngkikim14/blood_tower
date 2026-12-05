@@ -984,5 +984,23 @@ describe('메모장·세션 복구·URL 초대·전반적 UI 컴포넌트 통합
     expect(container.querySelector('[aria-label="처단자 공개 선언"]')).toBeNull();
     expect(container.textContent).toContain('선한 팀(마을주민) 승리!');
     expect(container.textContent).toContain('전체 역할표 공개');
+
+    // 4) 상단 바 '나가기' 버튼 -> 확인 모달 -> 방 나가기 실행 검증
+    const topLeaveBtn = Array.from(container.querySelectorAll('header button')).find((b) =>
+      b.textContent?.includes('나가기'),
+    ) as HTMLButtonElement;
+    expect(topLeaveBtn).toBeDefined();
+    await act(async () => {
+      topLeaveBtn.click();
+    });
+    const leaveDialog = container.querySelector('[aria-label="방 나가기 확인"]');
+    expect(leaveDialog).not.toBeNull();
+    const confirmLeaveBtn = Array.from(leaveDialog!.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('방 나가기'),
+    ) as HTMLButtonElement;
+    await act(async () => {
+      confirmLeaveBtn.click();
+    });
+    expect(baseRoom.leaveRoom).toHaveBeenCalledTimes(1);
   });
 });

@@ -406,17 +406,31 @@ export function useClocktowerRoom(): ClocktowerRoomHook {
   const leaveRoom = useCallback(async () => {
     if (session && transportRef.current && publicState?.phase === 'lobby') {
       if (!session.isHost) {
-        await transportRef.current
+        const submitPromise = transportRef.current
           .submitAction(session.roomCode, {
             actionId: makeActionId(session.playerId),
             createdAt: Date.now(),
             payload: { type: 'leave_lobby', playerId: session.playerId },
           })
           .catch(() => undefined);
+        const timeoutPromise = new Promise<void>((resolve) => setTimeout(resolve, 800));
+        await Promise.race([submitPromise, timeoutPromise]);
       }
     }
     clearSession();
     hostGrimoireRef.current = null;
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('room')) {
+        url.searchParams.delete('room');
+        const nextSearch = url.searchParams.toString();
+        window.history.replaceState(
+          {},
+          '',
+          `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash}`,
+        );
+      }
+    }
     setSession(null);
     setError(null);
   }, [session, publicState?.phase]);

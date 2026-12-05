@@ -66,6 +66,7 @@ export function PlayerGameScreen({
   const [showSlayerModal, setShowSlayerModal] = useState<boolean>(false);
   const [slayerTarget, setSlayerTarget] = useState<string>('');
   const [showSpyModal, setShowSpyModal] = useState<boolean>(false);
+  const [showLeaveModal, setShowLeaveModal] = useState<boolean>(false);
   const [submittingNight, setSubmittingNight] = useState<boolean>(false);
   const [actionBusy, setActionBusy] = useState<boolean>(false);
   const [confirmForceAdvance, setConfirmForceAdvance] = useState<boolean>(false);
@@ -313,7 +314,7 @@ export function PlayerGameScreen({
   return (
     <div className="app-shell">
       <header className="top-bar">
-        <div>
+        <div style={{ minWidth: 0 }}>
           <h1 className="top-bar-title">
             {publicState.dayNumber > 0
               ? `${publicState.dayNumber}일차 · ${PHASE_LABEL[publicState.phase]}`
@@ -330,12 +331,20 @@ export function PlayerGameScreen({
           </span>
         </div>
 
-        <div style={{ display: 'flex', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
           {isNightPhase ? (
             <Moon size={18} color="#84bdf2" />
           ) : (
             <Sun size={18} color="#e0b768" />
           )}
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => setShowLeaveModal(true)}
+          >
+            <LogOut size={14} />
+            나가기
+          </button>
         </div>
       </header>
 
@@ -389,16 +398,26 @@ export function PlayerGameScreen({
             </div>
 
             {isHost ? (
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() =>
-                  void room.sendAction({ type: 'reset_to_lobby', playerId: myId })
-                }
-              >
-                <RotateCcw size={16} />
-                대기실로 돌아가 새 판 시작
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() =>
+                    void room.sendAction({ type: 'reset_to_lobby', playerId: myId })
+                  }
+                >
+                  <RotateCcw size={16} />
+                  대기실로 돌아가 새 판 시작
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => void room.leaveRoom()}
+                >
+                  <LogOut size={16} />
+                  방 나가기
+                </button>
+              </>
             ) : (
               <>
                 <p className="muted-text">
@@ -1226,6 +1245,39 @@ export function PlayerGameScreen({
               </button>
             </div>
             <GrimoireTable entries={privateState.spyGrimoire} />
+          </div>
+        </div>
+      )}
+
+      {showLeaveModal && (
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="방 나가기 확인">
+          <div className="modal-sheet">
+            <h2 className="section-heading">현재 방에서 나갈까요?</h2>
+            <p className="muted-text">
+              {isHost
+                ? '방장이 나가면 이 기기에서 게임 진행이 일시 멈춥니다. 같은 방 코드·닉네임·PIN으로 다시 들어오면 이어서 진행할 수 있고, 새 방을 만들고 싶다면 바로 나가시면 됩니다.'
+                : '로비 화면으로 돌아갑니다. 진행 중인 게임에 다시 합류하려면 같은 방 코드·닉네임·4자리 PIN으로 입장하세요.'}
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <button
+                type="button"
+                className="btn-danger"
+                onClick={() => {
+                  setShowLeaveModal(false);
+                  void room.leaveRoom();
+                }}
+              >
+                <LogOut size={16} />
+                방 나가기
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setShowLeaveModal(false)}
+              >
+                취소
+              </button>
+            </div>
           </div>
         </div>
       )}
