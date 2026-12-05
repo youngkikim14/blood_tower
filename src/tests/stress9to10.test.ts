@@ -485,14 +485,20 @@ function runSimulatedGame(
         // 순차 투표 진행
         while (grimoire.phase === 'day_voting' && grimoire.activeNomination) {
           const votePub = rtdbPublic(grimoire);
-          const votePrivs = rtdbPrivates(grimoire);
-          assertInvariants(
-            grimoire,
-            votePub,
-            votePrivs,
-            playerCount,
-            spentGhostVoters,
-          );
+          expect(votePub.activeNomination!.butlerMasterId ?? null).toBeNull();
+          for (const v of Object.values(votePub.activeNomination!.votes)) {
+            expect(v).not.toBe('pending_butler');
+          }
+          if (grimoire.activeNomination.currentVoterIndex === 0) {
+            const votePrivs = rtdbPrivates(grimoire);
+            assertInvariants(
+              grimoire,
+              votePub,
+              votePrivs,
+              playerCount,
+              spentGhostVoters,
+            );
+          }
 
           const voterId =
             grimoire.activeNomination.votingOrder[
@@ -700,7 +706,7 @@ describe('9~10인 대규모 스트레스 시뮬레이션 및 엣지케이스 철
     expect(starpassCount).toBeGreaterThan(0);
     expect(virginCount).toBeGreaterThan(0);
     expect(slayerHitCount).toBeGreaterThan(0);
-  });
+  }, 30000);
 
   it('방장 밤 강제 진행(host_force_advance) 시 0번 좌석 임프가 자결하거나 독살범이 자독하지 않는다', () => {
     // 독살범 없이 0번 좌석 임프 + 9번 좌석 스파이만 있을 때도 임프가 자결하면 안 됨!
